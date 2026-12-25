@@ -1,0 +1,1505 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MuhasebeAsistanı | Lise Muhasebe Eğitim ve Uygulama Platformu</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Inter Font -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Inter', 'sans-serif'] },
+                    colors: {
+                        navy: { 900: '#0f172a', 800: '#1e293b', 700: '#334155' },
+                        emerald: { 500: '#10b981', 600: '#059669', 700: '#047857' }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        /* Flashcard 3D Flip Effect */
+        .perspective-1000 { perspective: 1000px; }
+        .transform-style-3d { transform-style: preserve-3d; transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1); }
+        .rotate-y-180 { transform: rotateY(180deg); }
+        .backface-hidden { backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #f1f5f9; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+        /* T-Account Styling */
+        .t-account-body { border-top: 2px solid #0f172a; }
+        .t-account-left { border-right: 2px solid #0f172a; }
+        /* Document Hotspot Pulse */
+        .hotspot {
+            position: relative;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        .hotspot:hover {
+            background-color: rgba(16, 185, 129, 0.15) !important;
+            border-color: #10b981 !important;
+        }
+        .hotspot.active {
+            background-color: rgba(16, 185, 129, 0.25) !important;
+            border: 2px solid #059669 !important;
+            box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.2);
+        }
+        /* Drag over style */
+        .drop-zone.drag-over {
+            border-color: #10b981;
+            background-color: #ecfdf5;
+            transform: scale(1.01);
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased min-h-screen flex flex-col">
+
+    <!-- Bildirim / Mesaj Kutusu (alert yerine) -->
+    <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full px-4 pointer-events-none"></div>
+
+    <!-- Üst Bilgi Çubuğu (Mobil & Masaüstü) -->
+    <header class="bg-slate-900 text-white shadow-md sticky top-0 z-40">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16">
+                <!-- Logo -->
+                <div class="flex items-center gap-3 cursor-pointer" onclick="switchTab('sozluk')">
+                    <div class="w-10 h-10 rounded-xl bg-emerald-500 flex items-center justify-center shadow-lg shadow-emerald-500/20">
+                        <i data-lucide="book-open-check" class="w-6 h-6 text-white"></i>
+                    </div>
+                    <div>
+                        <h1 class="text-lg font-bold tracking-tight leading-none">Muhasebe<span class="text-emerald-400">Asistanı</span></h1>
+                        <p class="text-[11px] text-slate-400 font-medium mt-0.5">Lise Muhasebe Eğitim Platformu</p>
+                    </div>
+                </div>
+
+                <!-- Masaüstü Navigasyon -->
+                <nav class="hidden lg:flex items-center gap-1">
+                    <button onclick="switchTab('sozluk')" id="nav-sozluk" class="nav-btn px-3.5 py-2 rounded-lg text-sm font-medium transition flex items-center gap-2 bg-emerald-600 text-white">
+                        <i data-lucide="search" class="w-4 h-4"></i> Hesap Planı
+                    </button>
+                    <button onclick="switchTab('hesaplayici')" id="nav-hesaplayici" class="nav-btn px-3.5 py-2 rounded-lg text-sm font-medium transition flex items-center gap-2 text-slate-300 hover:bg-slate-800 hover:text-white">
+                        <i data-lucide="calculator" class="w-4 h-4"></i> Hesaplama Araçları
+                    </button>
+                    <button onclick="switchTab('yevmiye')" id="nav-yevmiye" class="nav-btn px-3.5 py-2 rounded-lg text-sm font-medium transition flex items-center gap-2 text-slate-300 hover:bg-slate-800 hover:text-white">
+                        <i data-lucide="table-2" class="w-4 h-4"></i> Yevmiye & T Cetveli
+                    </button>
+                    <button onclick="switchTab('belgeler')" id="nav-belgeler" class="nav-btn px-3.5 py-2 rounded-lg text-sm font-medium transition flex items-center gap-2 text-slate-300 hover:bg-slate-800 hover:text-white">
+                        <i data-lucide="file-text" class="w-4 h-4"></i> Belge Örnekleri
+                    </button>
+                    <button onclick="switchTab('testler')" id="nav-testler" class="nav-btn px-3.5 py-2 rounded-lg text-sm font-medium transition flex items-center gap-2 text-slate-300 hover:bg-slate-800 hover:text-white">
+                        <i data-lucide="trophy" class="w-4 h-4"></i> Test & Oyunlar
+                    </button>
+                </nav>
+
+                <!-- Mobil Menü Butonu -->
+                <button onclick="toggleMobileMenu()" class="lg:hidden p-2 rounded-lg text-slate-300 hover:bg-slate-800 hover:text-white">
+                    <i data-lucide="menu" id="mobile-menu-icon" class="w-6 h-6"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Mobil Menü Açılır Panel -->
+        <div id="mobile-menu" class="hidden lg:hidden bg-slate-800 border-t border-slate-700 px-4 pt-2 pb-4 space-y-1">
+            <button onclick="switchTab('sozluk'); toggleMobileMenu()" class="mobile-nav-btn w-full text-left px-4 py-3 rounded-lg text-sm font-medium text-white bg-emerald-600 flex items-center gap-3">
+                <i data-lucide="search" class="w-4 h-4"></i> İnteraktif Hesap Planı Sözlüğü
+            </button>
+            <button onclick="switchTab('hesaplayici'); toggleMobileMenu()" class="mobile-nav-btn w-full text-left px-4 py-3 rounded-lg text-sm font-medium text-slate-300 hover:bg-slate-700 flex items-center gap-3">
+                <i data-lucide="calculator" class="w-4 h-4"></i> Pratik Hesaplama Araçları
+            </button>
+            <button onclick="switchTab('yevmiye'); toggleMobileMenu()" class="mobile-nav-btn w-full text-left px-4 py-3 rounded-lg text-sm font-medium text-slate-300 hover:bg-slate-700 flex items-center gap-3">
+                <i data-lucide="table-2" class="w-4 h-4"></i> Yevmiye & T Cetveli Simülatörü
+            </button>
+            <button onclick="switchTab('belgeler'); toggleMobileMenu()" class="mobile-nav-btn w-full text-left px-4 py-3 rounded-lg text-sm font-medium text-slate-300 hover:bg-slate-700 flex items-center gap-3">
+                <i data-lucide="file-text" class="w-4 h-4"></i> Belge ve Fatura Kütüphanesi
+            </button>
+            <button onclick="switchTab('testler'); toggleMobileMenu()" class="mobile-nav-btn w-full text-left px-4 py-3 rounded-lg text-sm font-medium text-slate-300 hover:bg-slate-700 flex items-center gap-3">
+                <i data-lucide="trophy" class="w-4 h-4"></i> Mini Testler ve Bilgi Kartları
+            </button>
+        </div>
+    </header>
+
+    <!-- Ana İçerik Alanı -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+
+        <!-- =================================================================
+             MODÜL 1: İNTERAKTİF HESAP PLANI SÖZLÜĞÜ
+        ================================================================== -->
+        <section id="tab-sozluk" class="tab-content space-y-6">
+            <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
+                    <div>
+                        <h2 class="text-2xl font-bold text-slate-900">Tek Düzen Hesap Planı Sözlüğü</h2>
+                        <p class="text-slate-500 text-sm mt-1">Hesap kodu veya adına göre ara, üzerine tıkla ve çalışma kurallarıyla örnek yevmiye kaydını gör.</p>
+                    </div>
+                    <div class="relative w-full md:w-80">
+                        <i data-lucide="search" class="w-5 h-5 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                        <input type="text" id="account-search" oninput="filterAccounts()" placeholder="Örn: 100, Kasa, Satıcılar..."
+                            class="w-full pl-11 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 transition">
+                    </div>
+                </div>
+
+                <!-- Sınıf Filtre Butonları -->
+                <div class="flex flex-wrap gap-2 pb-2" id="class-filters">
+                    <button onclick="setClassFilter('all')" data-filter="all" class="filter-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-slate-900 text-white transition">Tümü</button>
+                    <button onclick="setClassFilter('1')" data-filter="1" class="filter-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition">1 - Dönen Varlıklar</button>
+                    <button onclick="setClassFilter('2')" data-filter="2" class="filter-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition">2 - Duran Varlıklar</button>
+                    <button onclick="setClassFilter('3')" data-filter="3" class="filter-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition">3 - Kısa Vadeli Kaynak</button>
+                    <button onclick="setClassFilter('4')" data-filter="4" class="filter-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition">4 - Uzun Vadeli Kaynak</button>
+                    <button onclick="setClassFilter('5')" data-filter="5" class="filter-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition">5 - Özkaynaklar</button>
+                    <button onclick="setClassFilter('6')" data-filter="6" class="filter-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition">6 - Gelir Tablosu</button>
+                    <button onclick="setClassFilter('7')" data-filter="7" class="filter-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition">7 - Maliyet Hesapları</button>
+                </div>
+            </div>
+
+            <!-- Hesap Kartları Grid -->
+            <div id="accounts-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                <!-- JS ile doldurulacak -->
+            </div>
+        </section>
+
+        <!-- Hesap Detay Modalı -->
+        <div id="account-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4" onclick="closeAccountModal(event)">
+            <div class="bg-white rounded-2xl max-w-xl w-full shadow-2xl overflow-hidden animate-in" onclick="event.stopPropagation()">
+                <div class="bg-slate-900 text-white p-5 flex items-start justify-between">
+                    <div>
+                        <span id="modal-acc-badge" class="inline-block px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-500/20 text-emerald-300 mb-2"></span>
+                        <h3 id="modal-acc-title" class="text-xl font-bold"></h3>
+                        <p id="modal-acc-group" class="text-slate-400 text-xs mt-1"></p>
+                    </div>
+                    <button onclick="closeAccountModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition">
+                        <i data-lucide="x" class="w-5 h-5"></i>
+                    </button>
+                </div>
+                <div class="p-6 space-y-5">
+                    <p id="modal-acc-desc" class="text-sm text-slate-600 leading-relaxed"></p>
+                    
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-4">
+                            <div class="flex items-center gap-2 text-emerald-700 font-semibold text-sm mb-1">
+                                <i data-lucide="arrow-down-left" class="w-4 h-4"></i> Borçlu Çalışma (Sol)
+                            </div>
+                            <p id="modal-acc-borc" class="text-xs text-slate-700 leading-relaxed"></p>
+                        </div>
+                        <div class="bg-rose-50 border border-rose-200 rounded-xl p-4">
+                            <div class="flex items-center gap-2 text-rose-700 font-semibold text-sm mb-1">
+                                <i data-lucide="arrow-up-right" class="w-4 h-4"></i> Alacaklı Çalışma (Sağ)
+                            </div>
+                            <p id="modal-acc-alacak" class="text-xs text-slate-700 leading-relaxed"></p>
+                        </div>
+                    </div>
+
+                    <div class="bg-slate-50 border border-slate-200 rounded-xl p-4">
+                        <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-3 flex items-center gap-1.5">
+                            <i data-lucide="book-open" class="w-3.5 h-3.5"></i> Örnek Yevmiye Kaydı
+                        </h4>
+                        <div id="modal-acc-example" class="text-xs font-mono bg-white border border-slate-200 rounded-lg overflow-x-auto p-3"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- =================================================================
+             MODÜL 2: PRATİK MUHASEBE HESAPLAMA ARAÇLARI
+        ================================================================== -->
+        <section id="tab-hesaplayici" class="tab-content hidden space-y-6">
+            <div class="bg-white rounded-2xl p-2 shadow-sm border border-slate-200 flex flex-wrap gap-2">
+                <button onclick="switchCalcTab('kdv')" id="calc-btn-kdv" class="calc-tab-btn flex-1 min-w-[140px] py-2.5 px-4 rounded-xl text-sm font-semibold bg-slate-900 text-white transition flex items-center justify-center gap-2">
+                    <i data-lucide="percent" class="w-4 h-4"></i> KDV Hesaplayıcı
+                </button>
+                <button onclick="switchCalcTab('ucret')" id="calc-btn-ucret" class="calc-tab-btn flex-1 min-w-[140px] py-2.5 px-4 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100 transition flex items-center justify-center gap-2">
+                    <i data-lucide="wallet" class="w-4 h-4"></i> Brütten Nete Ücret
+                </button>
+                <button onclick="switchCalcTab('amortisman')" id="calc-btn-amortisman" class="calc-tab-btn flex-1 min-w-[140px] py-2.5 px-4 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100 transition flex items-center justify-center gap-2">
+                    <i data-lucide="trending-down" class="w-4 h-4"></i> Amortisman Tablosu
+                </button>
+            </div>
+
+            <!-- KDV Hesaplayıcı -->
+            <div id="calc-kdv" class="calc-panel bg-white rounded-2xl p-6 shadow-sm border border-slate-200">
+                <h2 class="text-xl font-bold text-slate-900 mb-1">KDV Hesaplayıcı</h2>
+                <p class="text-sm text-slate-500 mb-6">KDV Hariç veya Dahil tutarı girerek matrah, KDV ve genel toplamı anında hesapla.</p>
+                
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                    <div class="space-y-5">
+                        <div>
+                            <label class="block text-sm font-semibold text-slate-700 mb-2">Tutar (₺)</label>
+                            <input type="number" id="kdv-amount" value="1000" min="0" step="0.01" oninput="calculateKDV()"
+                                class="w-full px-4 py-3 text-lg font-semibold bg-slate-50 border border-slate-300 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none">
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-semibold text-slate-700 mb-2">Hesaplama Yönü</label>
+                            <div class="grid grid-cols-2 gap-3">
+                                <button onclick="setKdvType('haric')" id="kdv-type-haric" class="py-3 px-4 rounded-xl border-2 border-emerald-500 bg-emerald-50 text-emerald-800 font-semibold text-sm transition">
+                                    KDV Hariç (Üstüne Ekle)
+                                </button>
+                                <button onclick="setKdvType('dahil')" id="kdv-type-dahil" class="py-3 px-4 rounded-xl border-2 border-slate-200 bg-white text-slate-600 font-semibold text-sm hover:border-slate-300 transition">
+                                    KDV Dahil (İçinden Ayır)
+                                </button>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-semibold text-slate-700 mb-2">KDV Oranı (%)</label>
+                            <div class="flex flex-wrap gap-2">
+                                <button onclick="setKdvRate(1)" class="kdv-rate-btn px-4 py-2 rounded-lg border border-slate-200 text-sm font-semibold hover:bg-slate-50">%1</button>
+                                <button onclick="setKdvRate(10)" class="kdv-rate-btn px-4 py-2 rounded-lg border border-slate-200 text-sm font-semibold hover:bg-slate-50">%10</button>
+                                <button onclick="setKdvRate(20)" class="kdv-rate-btn px-4 py-2 rounded-lg border-2 border-slate-900 bg-slate-900 text-white text-sm font-semibold">%20</button>
+                                <input type="number" id="kdv-custom-rate" placeholder="Özel %" min="0" max="100" oninput="setKdvRate(this.value, true)"
+                                    class="w-28 px-3 py-2 border border-slate-200 rounded-lg text-sm font-medium focus:ring-2 focus:ring-emerald-500 outline-none">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-slate-50 rounded-2xl p-6 border border-slate-200 flex flex-col justify-center space-y-4">
+                        <div class="bg-white rounded-xl p-4 border border-slate-200 flex justify-between items-center">
+                            <div>
+                                <p class="text-xs font-semibold text-slate-500 uppercase">Matrah (KDV Hariç Tutar)</p>
+                                <p class="text-xs text-slate-400">Vergisiz ana tutar</p>
+                            </div>
+                            <span id="kdv-res-matrah" class="text-2xl font-bold text-slate-800">1.000,00 ₺</span>
+                        </div>
+                        <div class="bg-white rounded-xl p-4 border border-emerald-200 flex justify-between items-center">
+                            <div>
+                                <p class="text-xs font-semibold text-emerald-700 uppercase">KDV Tutarı (<span id="kdv-res-rate">%20</span>)</p>
+                                <p class="text-xs text-slate-400">191 İndirilecek / 391 Hesaplanan</p>
+                            </div>
+                            <span id="kdv-res-kdv" class="text-2xl font-bold text-emerald-600">200,00 ₺</span>
+                        </div>
+                        <div class="bg-slate-900 text-white rounded-xl p-5 flex justify-between items-center shadow-lg">
+                            <div>
+                                <p class="text-xs font-semibold text-slate-300 uppercase">Genel Toplam (KDV Dahil)</p>
+                                <p class="text-xs text-slate-400">Ödenecek / Fatura toplamı</p>
+                            </div>
+                            <span id="kdv-res-total" class="text-2xl sm:text-3xl font-extrabold text-emerald-400">1.200,00 ₺</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Brütten Nete Ücret Hesaplayıcı -->
+            <div id="calc-ucret" class="calc-panel hidden bg-white rounded-2xl p-6 shadow-sm border border-slate-200">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-6">
+                    <div>
+                        <h2 class="text-xl font-bold text-slate-900">Brütten Nete Ücret Hesaplayıcı</h2>
+                        <p class="text-sm text-slate-500">Temel bordro kesintilerini adım adım görebileceğin eğitim amaçlı simülatör.</p>
+                    </div>
+                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-50 border border-amber-200 text-amber-800 text-xs font-medium">
+                        <i data-lucide="info" class="w-3.5 h-3.5"></i> Eğitim amaçlı örnek hesaplamadır
+                    </span>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    <div class="lg:col-span-1 space-y-4">
+                        <div>
+                            <label class="block text-sm font-semibold text-slate-700 mb-2">Aylık Brüt Ücret (₺)</label>
+                            <input type="number" id="brut-maas" value="30000" min="0" step="100" oninput="calculateUcret()"
+                                class="w-full px-4 py-3 text-lg font-semibold bg-slate-50 border border-slate-300 rounded-xl focus:ring-2 focus:ring-emerald-500 outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-semibold text-slate-700 mb-2">Gelir Vergisi Dilimi (%)</label>
+                            <select id="gv-dilim" onchange="calculateUcret()" class="w-full px-4 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm font-medium focus:ring-2 focus:ring-emerald-500 outline-none">
+                                <option value="15">%15 (1. Dilim - Temel)</option>
+                                <option value="20">%20 (2. Dilim)</option>
+                                <option value="27">%27 (3. Dilim)</option>
+                                <option value="35">%35 (4. Dilim)</option>
+                            </select>
+                        </div>
+                        <div class="bg-emerald-900 text-white rounded-2xl p-5 shadow-md">
+                            <p class="text-xs text-emerald-300 font-semibold uppercase tracking-wide">Ele Geçen Net Ücret</p>
+                            <p id="ucret-net-sonuc" class="text-3xl font-extrabold mt-1">21.447,30 ₺</p>
+                            <p class="text-[11px] text-emerald-200/80 mt-2">* Bu basit simülasyonda asgari ücret vergi istisnası hariç temel oranlar gösterilmiştir.</p>
+                        </div>
+                    </div>
+
+                    <div class="lg:col-span-2 overflow-x-auto border border-slate-200 rounded-xl">
+                        <table class="w-full text-sm text-left">
+                            <thead class="bg-slate-50 text-slate-600 font-semibold border-b border-slate-200">
+                                <tr>
+                                    <th class="px-4 py-3">Hesaplama Kalemi</th>
+                                    <th class="px-4 py-3">Oran / Formül</th>
+                                    <th class="px-4 py-3 text-right">Tutar (₺)</th>
+                                </tr>
+                            </thead>
+                            <tbody id="ucret-tablo" class="divide-y divide-slate-100">
+                                <!-- JS ile doldurulacak -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Amortisman Hesaplayıcı -->
+            <div id="calc-amortisman" class="calc-panel hidden bg-white rounded-2xl p-6 shadow-sm border border-slate-200">
+                <h2 class="text-xl font-bold text-slate-900 mb-1">Amortisman Hesaplayıcı</h2>
+                <p class="text-sm text-slate-500 mb-6">Normal (Eşit Tutarlı) veya Azalan Bakiyeler (Hızlandırılmış) yöntemine göre yıllık amortisman tablosu çıkar.</p>
+
+                <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6 bg-slate-50 p-4 rounded-xl border border-slate-200">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Maliyet Bedeli (₺)</label>
+                        <input type="number" id="amo-cost" value="100000" min="0" step="1000" oninput="calculateAmortisman()"
+                            class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-sm font-semibold focus:ring-2 focus:ring-emerald-500 outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Ekonomik Ömür (Yıl)</label>
+                        <input type="number" id="amo-life" value="5" min="1" max="50" oninput="calculateAmortisman()"
+                            class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-sm font-semibold focus:ring-2 focus:ring-emerald-500 outline-none">
+                    </div>
+                    <div class="md:col-span-2">
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Amortisman Yöntemi</label>
+                        <select id="amo-method" onchange="calculateAmortisman()" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-sm font-semibold focus:ring-2 focus:ring-emerald-500 outline-none">
+                            <option value="normal">Normal Amortisman Yöntemi (Eşit Paylar)</option>
+                            <option value="azalan">Azalan Bakiyeler Yöntemi (Çift Oran, Max %50)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="overflow-x-auto border border-slate-200 rounded-xl">
+                    <table class="w-full text-sm text-left">
+                        <thead class="bg-slate-900 text-white font-semibold">
+                            <tr>
+                                <th class="px-4 py-3">Yıl</th>
+                                <th class="px-4 py-3 text-right">Oran (%)</th>
+                                <th class="px-4 py-3 text-right">Dönem Başı Net Değer</th>
+                                <th class="px-4 py-3 text-right">Yıllık Amortisman</th>
+                                <th class="px-4 py-3 text-right">Birikmiş Amortisman (257)</th>
+                                <th class="px-4 py-3 text-right">Dönem Sonu Net Değer</th>
+                            </tr>
+                        </thead>
+                        <tbody id="amo-tablo" class="divide-y divide-slate-200">
+                            <!-- JS ile doldurulacak -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- =================================================================
+             MODÜL 3: YEVMİYE VE T CETVELİ (BÜYÜK DEFTER) SİMÜLATÖRÜ
+        ================================================================== -->
+        <section id="tab-yevmiye" class="tab-content hidden space-y-6">
+            <!-- Yevmiye Fişi Giriş Formu -->
+            <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-5">
+                    <div>
+                        <h2 class="text-xl font-bold text-slate-900">Yevmiye Maddesi Ekle</h2>
+                        <p class="text-sm text-slate-500">Borç ve Alacak satırlarını gir, eşitliği sağla ve deftere kaydet. T Cetvelleri ve Mizan otomatik güncellenir.</p>
+                    </div>
+                    <button onclick="resetJournal()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-rose-200 text-rose-600 hover:bg-rose-50 text-xs font-semibold transition">
+                        <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i> Örnekleri Sıfırla
+                    </button>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
+                    <div class="md:col-span-2">
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Fiş Açıklaması</label>
+                        <input type="text" id="j-desc" placeholder="Örn: Peşin mal satışı veya bankadan kasa hesabına para çekilmesi"
+                            class="w-full px-3.5 py-2 bg-slate-50 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-emerald-500 outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Tarih</label>
+                        <input type="date" id="j-date" class="w-full px-3.5 py-2 bg-slate-50 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-emerald-500 outline-none">
+                    </div>
+                </div>
+
+                <!-- Dinamik Fiş Satırları -->
+                <div class="border border-slate-200 rounded-xl overflow-hidden mb-4">
+                    <div class="bg-slate-50 px-4 py-2 text-xs font-bold text-slate-600 grid grid-cols-12 gap-2 border-b border-slate-200">
+                        <div class="col-span-6 sm:col-span-5">Hesap Kodu & Adı</div>
+                        <div class="col-span-3 sm:col-span-3">Borç / Alacak</div>
+                        <div class="col-span-2 sm:col-span-3 text-right">Tutar (₺)</div>
+                        <div class="col-span-1"></div>
+                    </div>
+                    <div id="journal-draft-rows" class="divide-y divide-slate-100 p-2 space-y-2 bg-white">
+                        <!-- Satırlar JS ile -->
+                    </div>
+                </div>
+
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pt-2">
+                    <button onclick="addDraftRow()" class="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-semibold transition">
+                        <i data-lucide="plus" class="w-4 h-4"></i> Satır Ekle
+                    </button>
+
+                    <div class="flex flex-wrap items-center gap-4">
+                        <div class="text-sm font-semibold">
+                            <span class="text-slate-500">Borç:</span> <span id="draft-total-borc" class="text-emerald-600">0,00 ₺</span>
+                            <span class="mx-2 text-slate-300">|</span>
+                            <span class="text-slate-500">Alacak:</span> <span id="draft-total-alacak" class="text-rose-600">0,00 ₺</span>
+                        </div>
+                        <button onclick="saveJournalEntry()" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold shadow-md shadow-emerald-600/20 transition flex items-center gap-2">
+                            <i data-lucide="save" class="w-4 h-4"></i> Fişi Kaydet
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Kayıtlı Yevmiye Defteri -->
+            <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200">
+                <h3 class="text-lg font-bold text-slate-900 mb-4 flex items-center gap-2">
+                    <i data-lucide="list-ordered" class="w-5 h-5 text-emerald-600"></i> Yevmiye Defteri (Kronolojik)
+                </h3>
+                <div id="journal-list" class="space-y-4">
+                    <!-- JS ile doldurulacak -->
+                </div>
+            </div>
+
+            <!-- T Cetvelleri (Defter-i Kebir) -->
+            <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200">
+                <h3 class="text-lg font-bold text-slate-900 mb-1 flex items-center gap-2">
+                    <i data-lucide="layout-grid" class="w-5 h-5 text-emerald-600"></i> T Cetvelleri (Defter-i Kebir)
+                </h3>
+                <p class="text-xs text-slate-500 mb-5">Yukarıdaki yevmiye kayıtları otomatik olarak ilgili hesapların Borç (sol) ve Alacak (sağ) taraflarına aktarılmıştır.</p>
+                <div id="t-accounts-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+                    <!-- JS ile doldurulacak -->
+                </div>
+            </div>
+
+            <!-- Genel Geçici Mizan Dengesi -->
+            <div class="bg-slate-900 text-white rounded-2xl p-6 shadow-lg">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+                    <div>
+                        <h3 class="text-lg font-bold flex items-center gap-2">
+                            <i data-lucide="scale" class="w-5 h-5 text-emerald-400"></i> Özet Mizan Dengesi
+                        </h3>
+                        <p class="text-xs text-slate-400">Tüm hesapların Borç ve Alacak toplamları ile kalan bakiyelerinin kontrol tablosu.</p>
+                    </div>
+                    <span id="mizan-status-badge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-300 text-xs font-bold">
+                        <i data-lucide="check-circle-2" class="w-4 h-4"></i> Mizan Denk
+                    </span>
+                </div>
+                <div class="overflow-x-auto rounded-xl border border-slate-700">
+                    <table class="w-full text-sm text-left">
+                        <thead class="bg-slate-800 text-slate-300 text-xs uppercase">
+                            <tr>
+                                <th class="px-4 py-3">Hesap</th>
+                                <th class="px-4 py-3 text-right">Borç Toplamı</th>
+                                <th class="px-4 py-3 text-right">Alacak Toplamı</th>
+                                <th class="px-4 py-3 text-right">Borç Kalanı</th>
+                                <th class="px-4 py-3 text-right">Alacak Kalanı</th>
+                            </tr>
+                        </thead>
+                        <tbody id="mizan-body" class="divide-y divide-slate-800"></tbody>
+                        <tfoot class="bg-slate-800 font-bold text-emerald-400" id="mizan-foot"></tfoot>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- =================================================================
+             MODÜL 4: BELGE VE FATURA ÖRNEKLERİ KÜTÜPHANESİ
+        ================================================================== -->
+        <section id="tab-belgeler" class="tab-content hidden space-y-6">
+            <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 flex flex-wrap gap-2">
+                <button onclick="selectDocument('fatura')" id="doc-btn-fatura" class="doc-tab-btn px-4 py-2 rounded-xl text-sm font-semibold bg-slate-900 text-white transition">Fatura</button>
+                <button onclick="selectDocument('irsaliye')" id="doc-btn-irsaliye" class="doc-tab-btn px-4 py-2 rounded-xl text-sm font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition">Sevk İrsaliyesi</button>
+                <button onclick="selectDocument('gider')" id="doc-btn-gider" class="doc-tab-btn px-4 py-2 rounded-xl text-sm font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition">Gider Pusulası</button>
+                <button onclick="selectDocument('smm')" id="doc-btn-smm" class="doc-tab-btn px-4 py-2 rounded-xl text-sm font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition">Serbest Meslek Makbuzu</button>
+                <button onclick="selectDocument('cek')" id="doc-btn-cek" class="doc-tab-btn px-4 py-2 rounded-xl text-sm font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition">Çek</button>
+                <button onclick="selectDocument('bono')" id="doc-btn-bono" class="doc-tab-btn px-4 py-2 rounded-xl text-sm font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition">Bono (Senet)</button>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <!-- Belge Önizleme Alanı -->
+                <div class="lg:col-span-2 bg-white rounded-2xl p-4 sm:p-6 shadow-sm border border-slate-200 overflow-x-auto">
+                    <div class="flex items-center justify-between mb-4">
+                        <span class="text-xs font-semibold text-emerald-700 bg-emerald-50 px-3 py-1 rounded-full border border-emerald-200">
+                            <i data-lucide="mouse-pointer-click" class="w-3.5 h-3.5 inline mr-1"></i> Yeşil kesik çizgili alanlara tıklayarak açıklamayı oku
+                        </span>
+                    </div>
+                    <div id="document-preview" class="min-w-[540px]">
+                        <!-- JS ile belge şablonu -->
+                    </div>
+                </div>
+
+                <!-- Açıklama Paneli -->
+                <div class="bg-slate-900 text-white rounded-2xl p-6 shadow-lg flex flex-col justify-between h-fit sticky top-24">
+                    <div>
+                        <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-400">Belge Alanı Açıklaması</span>
+                        <h3 id="doc-info-title" class="text-xl font-bold mt-2">Bir alan seçin</h3>
+                        <p id="doc-info-desc" class="text-sm text-slate-300 mt-3 leading-relaxed">
+                            Soldaki belge şablonu üzerinde işaretli (kesik çizgili) alanlardan herhangi birine tıklayarak o bilginin ne anlama geldiğini ve yasal zorunluluğunu görebilirsin.
+                        </p>
+                    </div>
+                    <div class="mt-6 pt-4 border-t border-slate-700">
+                        <p class="text-xs font-semibold text-amber-400 flex items-center gap-1.5 mb-1">
+                            <i data-lucide="shield-alert" class="w-4 h-4"></i> Yasal Zorunluluk / VUK Notu
+                        </p>
+                        <p id="doc-info-law" class="text-xs text-slate-400 leading-relaxed">
+                            Türk Ticaret Kanunu ve Vergi Usul Kanunu (VUK) uyarınca ticari belgelerde belirli şekil şartlarının bulunması zorunludur.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- =================================================================
+             MODÜL 5: MİNİ TESTLER, SÜRÜKLE-BIRAK VE BİLGİ KARTLARI
+        ================================================================== -->
+        <section id="tab-testler" class="tab-content hidden space-y-6">
+            <div class="bg-white rounded-2xl p-2 shadow-sm border border-slate-200 flex flex-wrap gap-2">
+                <button onclick="switchGameTab('drag')" id="game-btn-drag" class="game-tab-btn flex-1 min-w-[140px] py-2.5 px-4 rounded-xl text-sm font-semibold bg-slate-900 text-white transition flex items-center justify-center gap-2">
+                    <i data-lucide="move" class="w-4 h-4"></i> Eşleştirme Oyunu
+                </button>
+                <button onclick="switchGameTab('flashcards')" id="game-btn-flashcards" class="game-tab-btn flex-1 min-w-[140px] py-2.5 px-4 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100 transition flex items-center justify-center gap-2">
+                    <i data-lucide="layers" class="w-4 h-4"></i> Bilgi Kartları
+                </button>
+                <button onclick="switchGameTab('quiz')" id="game-btn-quiz" class="game-tab-btn flex-1 min-w-[140px] py-2.5 px-4 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100 transition flex items-center justify-center gap-2">
+                    <i data-lucide="check-square" class="w-4 h-4"></i> 10 Soruluk Hızlı Test
+                </button>
+            </div>
+
+            <!-- 5A: Sürükle-Bırak / Tıkla-Eşleştir Oyunu -->
+            <div id="game-drag" class="game-panel bg-white rounded-2xl p-6 shadow-sm border border-slate-200">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+                    <div>
+                        <h2 class="text-xl font-bold text-slate-900">Bilanço mu, Gelir Tablosu mu?</h2>
+                        <p class="text-sm text-slate-500">Hesapları doğru kutuya sürükle bırak (mobilde hesaba tıklayıp ardından kutuya dokunabilirsin).</p>
+                    </div>
+                    <div class="flex items-center gap-3">
+                        <span class="px-3.5 py-1.5 rounded-xl bg-emerald-50 text-emerald-700 font-bold text-sm border border-emerald-200">
+                            Puan: <span id="drag-score">0</span> / 100
+                        </span>
+                        <button onclick="initDragGame()" class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 transition" title="Yeniden Başlat">
+                            <i data-lucide="refresh-cw" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Seçilecek Hesap Havuzu -->
+                <div id="drag-pool" class="min-h-[84px] p-4 bg-slate-50 border-2 border-dashed border-slate-300 rounded-xl flex flex-wrap gap-2.5 justify-center items-center mb-6">
+                    <!-- JS ile doldurulacak -->
+                </div>
+
+                <!-- Hedef Kutular -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                    <div id="zone-bilanco" onclick="handleZoneClick('bilanco')" ondragover="allowDrop(event)" ondragleave="leaveDrop(event)" ondrop="handleDrop(event, 'bilanco')"
+                        class="drop-zone min-h-[200px] p-5 rounded-2xl border-2 border-dashed border-indigo-300 bg-indigo-50/40 transition flex flex-col">
+                        <div class="flex items-center gap-2 text-indigo-900 font-bold text-lg mb-1">
+                            <i data-lucide="landmark" class="w-5 h-5"></i> Bilanço Hesapları (1-5)
+                        </div>
+                        <p class="text-xs text-indigo-600/80 mb-4">Varlık, Borç ve Özkaynak hesapları</p>
+                        <div id="placed-bilanco" class="flex flex-wrap gap-2"></div>
+                    </div>
+
+                    <div id="zone-gelir" onclick="handleZoneClick('gelir')" ondragover="allowDrop(event)" ondragleave="leaveDrop(event)" ondrop="handleDrop(event, 'gelir')"
+                        class="drop-zone min-h-[200px] p-5 rounded-2xl border-2 border-dashed border-emerald-300 bg-emerald-50/40 transition flex flex-col">
+                        <div class="flex items-center gap-2 text-emerald-900 font-bold text-lg mb-1">
+                            <i data-lucide="bar-chart-3" class="w-5 h-5"></i> Gelir Tablosu Hesapları (6)
+                        </div>
+                        <p class="text-xs text-emerald-600/80 mb-4">Dönem içi Gelir ve Gider hesapları</p>
+                        <div id="placed-gelir" class="flex flex-wrap gap-2"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 5B: Bilgi Kartları (Flashcards) -->
+            <div id="game-flashcards" class="game-panel hidden bg-white rounded-2xl p-6 shadow-sm border border-slate-200">
+                <div class="text-center max-w-lg mx-auto mb-6">
+                    <h2 class="text-xl font-bold text-slate-900">Bilgi Kartları (Flashcards)</h2>
+                    <p class="text-sm text-slate-500 mt-1">Kartın üzerine tıklayarak çalışma kuralını ve niteliğini gör.</p>
+                </div>
+
+                <div class="max-w-md mx-auto perspective-1000">
+                    <div id="flashcard-inner" onclick="flipCard()" class="relative w-full h-64 cursor-pointer transform-style-3d">
+                        <!-- Ön Yüz -->
+                        <div class="absolute inset-0 backface-hidden bg-slate-900 text-white rounded-2xl shadow-xl p-8 flex flex-col items-center justify-center text-center border border-slate-700">
+                            <span id="fc-code" class="text-4xl font-extrabold text-emerald-400 mb-2">100</span>
+                            <h3 id="fc-name" class="text-2xl font-bold">KASA</h3>
+                            <span class="mt-6 text-xs text-slate-400 flex items-center gap-1">
+                                <i data-lucide="rotate-cw" class="w-3.5 h-3.5"></i> Cevabı görmek için tıkla
+                            </span>
+                        </div>
+                        <!-- Arka Yüz -->
+                        <div class="absolute inset-0 backface-hidden rotate-y-180 bg-emerald-600 text-white rounded-2xl shadow-xl p-6 flex flex-col items-center justify-center text-center">
+                            <span id="fc-type" class="px-3 py-1 rounded-full bg-white/20 text-xs font-bold mb-3">Aktif (Dönen Varlık)</span>
+                            <p id="fc-rule" class="text-sm font-medium leading-relaxed"></p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex items-center justify-center gap-4 mt-6">
+                    <button onclick="prevCard()" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-sm flex items-center gap-1">
+                        <i data-lucide="chevron-left" class="w-4 h-4"></i> Önceki
+                    </button>
+                    <span id="fc-counter" class="text-sm font-bold text-slate-600">1 / 12</span>
+                    <button onclick="nextCard()" class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-semibold text-sm flex items-center gap-1">
+                        Sonraki <i data-lucide="chevron-right" class="w-4 h-4"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- 5C: 10 Soruluk Hızlı Test -->
+            <div id="game-quiz" class="game-panel hidden bg-white rounded-2xl p-6 shadow-sm border border-slate-200">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-6">
+                    <div>
+                        <h2 class="text-xl font-bold text-slate-900">10 Soruluk Muhasebe Yazılı Provası</h2>
+                        <p class="text-sm text-slate-500">Doğru şıkları seç ve sınav öncesi kendini test et.</p>
+                    </div>
+                    <button onclick="renderQuiz()" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold flex items-center gap-1.5">
+                        <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i> Testi Sıfırla
+                    </button>
+                </div>
+
+                <div id="quiz-container" class="space-y-6">
+                    <!-- JS ile doldurulacak -->
+                </div>
+
+                <div class="mt-8 pt-6 border-t border-slate-200 flex flex-col sm:flex-row items-center justify-between gap-4">
+                    <div id="quiz-result-box" class="text-sm font-bold text-slate-700">Tüm soruları işaretleyip "Testi Bitir" butonuna bas.</div>
+                    <button onclick="finishQuiz()" class="px-6 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold shadow-lg shadow-emerald-600/20 transition">
+                        Testi Bitir ve Puanı Gör
+                    </button>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Alt Bilgi -->
+    <footer class="bg-white border-t border-slate-200 py-5 mt-8">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+            <p><strong class="text-slate-800">MuhasebeAsistanı</strong> — Lise Muhasebe Bölümü Öğrencileri İçin Eğitim Amaçlı Hazırlanmıştır.</p>
+            <p>Tüm hesaplamalar ve belgeler Tek Düzen Hesap Planı (TDHP) temel alınarak örneklenmiştir.</p>
+        </div>
+    </footer>
+
+    <!-- =================================================================
+         JAVASCRIPT - TÜM UYGULAMA MANTIĞI
+    ================================================================== -->
+    <script>
+        // --- 1. VERİ SETİ: TEK DÜZEN HESAP PLANI ---
+        const ACCOUNTS = [
+            { code: '100', name: 'KASA', class: '1', type: 'Aktif (Dönen Varlık)', desc: 'İşletmenin elinde bulundurduğu ulusal ve yabancı paraların TL karşılığını izleyen hesaptır.', borc: 'Kasaya nakit para girişi olduğunda borçlandırılır.', alacak: 'Kasadan nakit para çıkışı/ödeme yapıldığında alacaklandırılır.', example: '100 KASA HESABI (B)           1.200 ₺\n    600 YURT İÇİ SATIŞLAR (A)       1.000 ₺\n    391 HESAPLANAN KDV (A)            200 ₺' },
+            { code: '101', name: 'ALINAN ÇEKLER', class: '1', type: 'Aktif (Dönen Varlık)', desc: 'Müşterilerden mal veya hizmet satışı karşılığında alınan ve henüz tahsil edilmemiş çeklerin izlendiği hesaptır.', borc: 'Çek alındığında nominal değeri üzerinden borçlandırılır.', alacak: 'Çek tahsil edildiğinde veya ciro edildiğinde alacaklandırılır.', example: '101 ALINAN ÇEKLER (B)         5.000 ₺\n    120 ALICILAR (A)                5.000 ₺' },
+            { code: '102', name: 'BANKALAR', class: '1', type: 'Aktif (Dönen Varlık)', desc: 'İşletmenin yurtiçi ve yurtdışı bankalarda açtırdığı mevduat hesaplarına yatırılan ve çekilen paraların izlendiği hesaptır.', borc: 'Bankaya para yatırıldığında veya hesaba EFT/havale geldiğinde borçlandırılır.', alacak: 'Bankadan para çekildiğinde veya ödeme yapıldığında alacaklandırılır.', example: '102 BANKALAR (B)             10.000 ₺\n    100 KASA (A)                   10.000 ₺' },
+            { code: '108', name: 'DİĞER HAZIR DEĞERLER', class: '1', type: 'Aktif (Dönen Varlık)', desc: 'Damga pulları, vadesi gelmiş kuponlar ve kredi kartı slipleri (POS alacakları) bu hesapta izlenir.', borc: 'Kredi kartı ile satış yapıldığında veya pul alındığında borçlandırılır.', alacak: 'Sliple tahsilat bankaya geçtiğinde alacaklandırılır.', example: '108 DİĞER HAZIR DEĞERLER (B)  2.400 ₺\n    600 YURT İÇİ SATIŞLAR (A)       2.000 ₺\n    391 HESAPLANAN KDV (A)            400 ₺' },
+            { code: '120', name: 'ALICILAR', class: '1', type: 'Aktif (Dönen Varlık)', desc: 'İşletmenin faaliyet konusu ile ilgili kredili (veresiye) mal ve hizmet satışlarından doğan senetsiz alacaklarını izler.', borc: 'Veresiye mal satıldığında borçlandırılır.', alacak: 'Alıcı borcunu ödediğinde veya senet/çek verdiğinde alacaklandırılır.', example: '120 ALICILAR (B)              3.600 ₺\n    600 YURT İÇİ SATIŞLAR (A)       3.000 ₺\n    391 HESAPLANAN KDV (A)            600 ₺' },
+            { code: '121', name: 'ALACAK SENETLERİ', class: '1', type: 'Aktif (Dönen Varlık)', desc: 'İşletmenin faaliyet konusu ile ilgili mal ve hizmet satışlarından doğan senetli (bono/poliçe) alacaklarını izler.', borc: 'Senet alındığında borçlandırılır.', alacak: 'Senet tahsil edildiğinde veya ciro edildiğinde alacaklandırılır.', example: '121 ALACAK SENETLERİ (B)      8.000 ₺\n    120 ALICILAR (A)                8.000 ₺' },
+            { code: '153', name: 'TİCARİ MALLAR', class: '1', type: 'Aktif (Dönen Varlık)', desc: 'Herhangi bir değişikliğe tabi tutulmadan satmak amacıyla işletmeye alınan ticari malların izlendiği hesaptır.', borc: 'Satılmak üzere mal satın alındığında alış bedeliyle borçlandırılır.', alacak: 'Mal satıldığında (maliyet kaydı) veya iade edildiğinde alacaklandırılır.', example: '153 TİCARİ MALLAR (B)        20.000 ₺\n191 İNDİRİLECEK KDV (B)       4.000 ₺\n    320 SATICILAR (A)              24.000 ₺' },
+            { code: '191', name: 'İNDİRİLECEK KDV', class: '1', type: 'Aktif (Dönen Varlık)', desc: 'Mal ve hizmet alımları ile giderler sırasında satıcılara ödenen veya ödenecek olan KDV tutarlarını izler.', borc: 'Mal/hizmet alış faturasındaki KDV tutarı borçlandırılır.', alacak: 'Ay sonunda 391 ile mahsup edilirken alacaklandırılır.', example: '153 TİCARİ MALLAR (B)         1.000 ₺\n191 İNDİRİLECEK KDV (B)         200 ₺\n    100 KASA (A)                    1.200 ₺' },
+            { code: '253', name: 'TESİS, MAKİNE VE CİHAZLAR', class: '2', type: 'Aktif (Duran Varlık)', desc: 'Üretimde kullanılan her türlü makine, tesis ve cihazlar ile bunların eklentilerinin izlendiği hesaptır.', borc: 'Makine/tesis satın alındığında maliyet bedeliyle borçlandırılır.', alacak: 'Satıldığında veya hurdaya ayrıldığında alacaklandırılır.', example: '253 TESİS MAKİNE CİHAZ (B)   50.000 ₺\n191 İNDİRİLECEK KDV (B)      10.000 ₺\n    102 BANKALAR (A)               60.000 ₺' },
+            { code: '254', name: 'TAŞITLAR', class: '2', type: 'Aktif (Duran Varlık)', desc: 'İşletme faaliyetlerinde kullanılan tüm kara, deniz ve hava taşıtlarının izlendiği hesaptır.', borc: 'Taşıt satın alındığında borçlandırılır.', alacak: 'Taşıt satıldığında alacaklandırılır.', example: '254 TAŞITLAR (B)            400.000 ₺\n    300 BANKA KREDİLERİ (A)       400.000 ₺' },
+            { code: '255', name: 'DEMİRBAŞLAR', class: '2', type: 'Aktif (Duran Varlık)', desc: 'İşletmede kullanılan masa, sandalye, bilgisayar, yazıcı, klima gibi büro eşyalarının izlendiği hesaptır.', borc: 'Demirbaş satın alındığında borçlandırılır.', alacak: 'Demirbaş satıldığında veya elden çıkarıldığında alacaklandırılır.', example: '255 DEMİRBAŞLAR (B)          15.000 ₺\n191 İNDİRİLECEK KDV (B)       3.000 ₺\n    100 KASA (A)                   18.000 ₺' },
+            { code: '257', name: 'BİRİKMİŞ AMORTİSMANLAR (-)', class: '2', type: 'Aktif Düzenleyici (-)', desc: 'Maddi duran varlıkların yıllar içinde aşınma ve yıpranma paylarını gösteren aktif düzenleyici (pasif karakterli) hesaptır.', borc: 'Duran varlık satıldığında hesabı kapatmak için borçlandırılır.', alacak: 'Yıl sonunda amortisman ayrıldığında alacaklandırılır.', example: '770 GENEL YÖNETİM GİD. (B)    3.000 ₺\n    257 BİRİKMİŞ AMORTİSMAN (A)     3.000 ₺' },
+            { code: '300', name: 'BANKA KREDİLERİ', class: '3', type: 'Pasif (KV Yabancı Kaynak)', desc: 'Bankalardan sağlanan kısa vadeli (1 yıldan az) kredilere ilişkin tutarların izlendiği hesaptır.', borc: 'Kredi taksiti/borcu ödendiğinde borçlandırılır.', alacak: 'Bankadan yeni kredi çekildiğinde alacaklandırılır.', example: '102 BANKALAR (B)             50.000 ₺\n    300 BANKA KREDİLERİ (A)        50.000 ₺' },
+            { code: '320', name: 'SATICILAR', class: '3', type: 'Pasif (KV Yabancı Kaynak)', desc: 'İşletmenin faaliyet konusu ile ilgili kredili (veresiye) mal ve hizmet alımlarından doğan senetsiz borçlarını izler.', borc: 'Satıcıya borç ödendiğinde borçlandırılır.', alacak: 'Veresiye mal satın alındığında alacaklandırılır.', example: '320 SATICILAR (B)            12.000 ₺\n    102 BANKALAR (A)               12.000 ₺' },
+            { code: '321', name: 'BORÇ SENETLERİ', class: '3', type: 'Pasif (KV Yabancı Kaynak)', desc: 'İşletmenin ticari faaliyetlerinden doğan kısa vadeli senetli (bono/poliçe) borçlarının izlendiği hesaptır.', borc: 'Senet ödendiğinde borçlandırılır.', alacak: 'Mal alışında senet düzenlenip verildiğinde alacaklandırılır.', example: '320 SATICILAR (B)             6.000 ₺\n    321 BORÇ SENETLERİ (A)          6.000 ₺' },
+            { code: '335', name: 'PERSONELE BORÇLAR', class: '3', type: 'Pasif (KV Yabancı Kaynak)', desc: 'İşletmenin personeline olan net ücret, prim ve ikramiye borçlarının izlendiği hesaptır.', borc: 'Personele maaş ödendiğinde borçlandırılır.', alacak: 'Ay sonunda ücret tahakkuku yapıldığında alacaklandırılır.', example: '335 PERSONELE BORÇLAR (B)    21.447 ₺\n    102 BANKALAR (A)               21.447 ₺' },
+            { code: '360', name: 'ÖDENECEK VERGİ VE FONLAR', class: '3', type: 'Pasif (KV Yabancı Kaynak)', desc: 'Vergi dairesine ödenecek gelir vergisi, damga vergisi ve KDV gibi yükümlülüklerin izlendiği hesaptır.', borc: 'Vergi ödemesi yapıldığında borçlandırılır.', alacak: 'Vergi tahakkuku doğduğunda alacaklandırılır.', example: '391 HESAPLANAN KDV (B)        2.000 ₺\n    191 İNDİRİLECEK KDV (A)         1.500 ₺\n    360 ÖDENECEK VERGİ (A)            500 ₺' },
+            { code: '361', name: 'ÖDENECEK SOS. GÜV. KESİNTİLERİ', class: '3', type: 'Pasif (KV Yabancı Kaynak)', desc: 'SGK primleri ve işsizlik sigortası kesintilerinin (işçi ve işveren payı) izlendiği hesaptır.', borc: 'SGK primleri kuruma ödendiğinde borçlandırılır.', alacak: 'Ücret tahakkukunda kesintiler ayrıldığında alacaklandırılır.', example: '361 ÖDENECEK SGK KES. (B)     4.500 ₺\n    102 BANKALAR (A)                4.500 ₺' },
+            { code: '391', name: 'HESAPLANAN KDV', class: '3', type: 'Pasif (KV Yabancı Kaynak)', desc: 'Mal ve hizmet satışları sırasında alıcılardan tahsil edilen veya edilecek KDV tutarlarının izlendiği hesaptır.', borc: 'Ay sonunda 191 ile mahsup edilirken borçlandırılır.', alacak: 'Mal veya hizmet satıldığında KDV tutarı alacaklandırılır.', example: '100 KASA (B)                  1.200 ₺\n    600 YURT İÇİ SATIŞLAR (A)       1.000 ₺\n    391 HESAPLANAN KDV (A)            200 ₺' },
+            { code: '400', name: 'BANKA KREDİLERİ (UV)', class: '4', type: 'Pasif (UV Yabancı Kaynak)', desc: 'Vadesi 1 yıldan uzun olan banka kredilerinin izlendiği uzun vadeli yabancı kaynak hesabıdır.', borc: 'Vadesi 1 yılın altına indiğinde (300/303) veya ödendiğinde borçlandırılır.', alacak: 'Uzun vadeli kredi alındığında alacaklandırılır.', example: '102 BANKALAR (B)            200.000 ₺\n    400 BANKA KREDİLERİ (A)       200.000 ₺' },
+            { code: '500', name: 'SERMAYE', class: '5', type: 'Pasif (Özkaynak)', desc: 'İşletme ortaklarının işletmeye tahsis ettiği ve taahhüt ettiği ana sermaye tutarını izler.', borc: 'Sermaye azaltımında borçlandırılır.', alacak: 'İşletme kuruluşunda veya sermaye artırımında alacaklandırılır.', example: '100 KASA (B)                100.000 ₺\n    500 SERMAYE (A)               100.000 ₺' },
+            { code: '590', name: 'DÖNEM NET KARI', class: '5', type: 'Pasif (Özkaynak)', desc: 'İşletmenin faaliyet dönemi sonunda elde ettiği vergi sonrası net karı gösteren özkaynak hesabıdır.', borc: 'Ertesi yıl geçmiş yıllar karlarına devredilirken borçlandırılır.', alacak: 'Dönem sonunda kar oluştuğunda alacaklandırılır.', example: '692 DÖNEM NET KARI/ZAR. (B)  50.000 ₺\n    590 DÖNEM NET KARI (A)         50.000 ₺' },
+            { code: '600', name: 'YURT İÇİ SATIŞLAR', class: '6', type: 'Gelir Tablosu (Gelir)', desc: 'Yurt içindeki gerçek ve tüzel kişilere satılan mal ve hizmetler karşılığında elde edilen gelirlerin izlendiği hesaptır.', borc: 'Dönem sonunda 690 Dönem Karı/Zararı hesabına devredilirken borçlandırılır.', alacak: 'Mal veya hizmet satışı yapıldığında (KDV hariç) alacaklandırılır.', example: '100 KASA (B)                  6.000 ₺\n    600 YURT İÇİ SATIŞLAR (A)       5.000 ₺\n    391 HESAPLANAN KDV (A)          1.000 ₺' },
+            { code: '621', name: 'SATILAN TİCARİ MALLAR MALİYETİ', class: '6', type: 'Gelir Tablosu (Gider)', desc: 'Dönem içinde satılan ticari malların işletmeye olan alış maliyetini gösteren gider hesabıdır.', borc: 'Mal satıldığında maliyet tutarı kadar borçlandırılır.', alacak: 'Dönem sonunda 690 hesabına devredilirken alacaklandırılır.', example: '621 STMM (B)                  3.500 ₺\n    153 TİCARİ MALLAR (A)           3.500 ₺' },
+            { code: '770', name: 'GENEL YÖNETİM GİDERLERİ', class: '7', type: 'Maliyet (Gider)', desc: 'İşletmenin yönetim fonksiyonu ile ilgili kira, elektrik, su, kırtasiye, maaş gibi genel giderlerinin izlendiği hesaptır.', borc: 'Yönetim gideri gerçekleştiğinde borçlandırılır.', alacak: 'Dönem sonunda 771 yansıtma hesabıyla kapatılırken alacaklandırılır.', example: '770 GENEL YÖNETİM GİD. (B)    4.000 ₺\n191 İNDİRİLECEK KDV (B)         800 ₺\n    102 BANKALAR (A)                4.800 ₺' }
+        ];
+
+        // --- YARDIMCI FONKSİYONLAR ---
+        const formatTL = (num) => {
+            return new Intl.NumberFormat('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(num || 0) + ' ₺';
+        };
+
+        function showToast(msg, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const colors = type === 'error' ? 'bg-rose-600 text-white' : (type === 'warning' ? 'bg-amber-500 text-white' : 'bg-slate-900 text-white');
+            const icon = type === 'error' ? 'alert-circle' : (type === 'warning' ? 'alert-triangle' : 'check-circle-2');
+            const el = document.createElement('div');
+            el.className = `${colors} px-4 py-3 rounded-xl shadow-xl text-sm font-medium flex items-center gap-2.5 pointer-events-auto transform transition-all duration-300 translate-y-2 opacity-0`;
+            el.innerHTML = `<i data-lucide="${icon}" class="w-4 h-4 shrink-0"></i><span>${msg}</span>`;
+            container.appendChild(el);
+            lucide.createIcons();
+            requestAnimationFrame(() => el.classList.remove('translate-y-2', 'opacity-0'));
+            setTimeout(() => {
+                el.classList.add('opacity-0', 'translate-y-2');
+                setTimeout(() => el.remove(), 300);
+            }, 3500);
+        }
+
+        // --- NAVİGASYON ---
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+            document.getElementById('tab-' + tabId).classList.remove('hidden');
+
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.classList.remove('bg-emerald-600', 'text-white');
+                btn.classList.add('text-slate-300', 'hover:bg-slate-800', 'hover:text-white');
+            });
+            const activeBtn = document.getElementById('nav-' + tabId);
+            if (activeBtn) {
+                activeBtn.classList.remove('text-slate-300', 'hover:bg-slate-800', 'hover:text-white');
+                activeBtn.classList.add('bg-emerald-600', 'text-white');
+            }
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function toggleMobileMenu() {
+            const menu = document.getElementById('mobile-menu');
+            menu.classList.toggle('hidden');
+        }
+
+        // --- MODÜL 1: HESAP PLANI SÖZLÜĞÜ ---
+        let currentClassFilter = 'all';
+
+        function setClassFilter(cls) {
+            currentClassFilter = cls;
+            document.querySelectorAll('.filter-btn').forEach(b => {
+                if (b.dataset.filter === cls) {
+                    b.className = 'filter-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-slate-900 text-white transition';
+                } else {
+                    b.className = 'filter-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition';
+                }
+            });
+            filterAccounts();
+        }
+
+        function filterAccounts() {
+            const q = document.getElementById('account-search').value.trim().toLowerCase();
+            const grid = document.getElementById('accounts-grid');
+            const filtered = ACCOUNTS.filter(a => {
+                const matchClass = currentClassFilter === 'all' || a.class === currentClassFilter;
+                const matchText = a.code.includes(q) || a.name.toLowerCase().includes(q) || a.type.toLowerCase().includes(q);
+                return matchClass && matchText;
+            });
+
+            if (!filtered.length) {
+                grid.innerHTML = `<div class="col-span-full text-center py-12 bg-white rounded-2xl border border-slate-200 text-slate-500">Aradığınız kritere uygun hesap bulunamadı.</div>`;
+                return;
+            }
+
+            grid.innerHTML = filtered.map(a => {
+                const badgeColor = a.type.includes('Aktif') ? 'bg-blue-50 text-blue-700 border-blue-200'
+                    : a.type.includes('Pasif') ? 'bg-purple-50 text-purple-700 border-purple-200'
+                    : a.type.includes('Gelir') ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                    : 'bg-amber-50 text-amber-700 border-amber-200';
+                return `
+                    <div onclick="openAccountModal('${a.code}')" class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm hover:shadow-md hover:border-emerald-400 cursor-pointer transition group flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-start justify-between gap-2 mb-2">
+                                <span class="text-2xl font-extrabold text-slate-900 group-hover:text-emerald-600 transition">${a.code}</span>
+                                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold border ${badgeColor}">${a.type}</span>
+                            </div>
+                            <h3 class="font-bold text-slate-800 text-sm mb-2">${a.name}</h3>
+                            <p class="text-xs text-slate-500 line-clamp-2 leading-relaxed">${a.desc}</p>
+                        </div>
+                        <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs font-semibold text-emerald-600">
+                            <span>Çalışma kuralını gör</span>
+                            <i data-lucide="arrow-right" class="w-3.5 h-3.5 group-hover:translate-x-1 transition"></i>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+            lucide.createIcons();
+        }
+
+        function openAccountModal(code) {
+            const acc = ACCOUNTS.find(a => a.code === code);
+            if (!acc) return;
+            document.getElementById('modal-acc-badge').textContent = acc.type;
+            document.getElementById('modal-acc-title').textContent = `${acc.code} - ${acc.name}`;
+            document.getElementById('modal-acc-group').textContent = `${acc.class}. Sınıf Hesap Grubu`;
+            document.getElementById('modal-acc-desc').textContent = acc.desc;
+            document.getElementById('modal-acc-borc').textContent = acc.borc;
+            document.getElementById('modal-acc-alacak').textContent = acc.alacak;
+            document.getElementById('modal-acc-example').innerHTML = `<pre class="whitespace-pre-wrap text-slate-800">${acc.example}</pre>`;
+            document.getElementById('account-modal').classList.remove('hidden');
+        }
+
+        function closeAccountModal(e) {
+            if (!e || e.target.id === 'account-modal') {
+                document.getElementById('account-modal').classList.add('hidden');
+            }
+        }
+
+        // --- MODÜL 2: HESAPLAMA ARAÇLARI ---
+        function switchCalcTab(tab) {
+            document.querySelectorAll('.calc-panel').forEach(p => p.classList.add('hidden'));
+            document.getElementById('calc-' + tab).classList.remove('hidden');
+            document.querySelectorAll('.calc-tab-btn').forEach(b => {
+                b.className = 'calc-tab-btn flex-1 min-w-[140px] py-2.5 px-4 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100 transition flex items-center justify-center gap-2';
+            });
+            document.getElementById('calc-btn-' + tab).className = 'calc-tab-btn flex-1 min-w-[140px] py-2.5 px-4 rounded-xl text-sm font-semibold bg-slate-900 text-white transition flex items-center justify-center gap-2';
+        }
+
+        let kdvType = 'haric';
+        let kdvRate = 20;
+
+        function setKdvType(type) {
+            kdvType = type;
+            document.getElementById('kdv-type-haric').className = type === 'haric'
+                ? 'py-3 px-4 rounded-xl border-2 border-emerald-500 bg-emerald-50 text-emerald-800 font-semibold text-sm transition'
+                : 'py-3 px-4 rounded-xl border-2 border-slate-200 bg-white text-slate-600 font-semibold text-sm hover:border-slate-300 transition';
+            document.getElementById('kdv-type-dahil').className = type === 'dahil'
+                ? 'py-3 px-4 rounded-xl border-2 border-emerald-500 bg-emerald-50 text-emerald-800 font-semibold text-sm transition'
+                : 'py-3 px-4 rounded-xl border-2 border-slate-200 bg-white text-slate-600 font-semibold text-sm hover:border-slate-300 transition';
+            calculateKDV();
+        }
+
+        function setKdvRate(rate, isCustom = false) {
+            kdvRate = parseFloat(rate) || 0;
+            if (!isCustom) {
+                document.getElementById('kdv-custom-rate').value = '';
+                document.querySelectorAll('.kdv-rate-btn').forEach(btn => {
+                    if (btn.textContent === '%' + rate) {
+                        btn.className = 'kdv-rate-btn px-4 py-2 rounded-lg border-2 border-slate-900 bg-slate-900 text-white text-sm font-semibold';
+                    } else {
+                        btn.className = 'kdv-rate-btn px-4 py-2 rounded-lg border border-slate-200 text-sm font-semibold hover:bg-slate-50';
+                    }
+                });
+            }
+            calculateKDV();
+        }
+
+        function calculateKDV() {
+            const amount = parseFloat(document.getElementById('kdv-amount').value) || 0;
+            let matrah = 0, kdv = 0, total = 0;
+            if (kdvType === 'haric') {
+                matrah = amount;
+                kdv = matrah * (kdvRate / 100);
+                total = matrah + kdv;
+            } else {
+                total = amount;
+                matrah = total / (1 + kdvRate / 100);
+                kdv = total - matrah;
+            }
+            document.getElementById('kdv-res-rate').textContent = '%' + kdvRate;
+            document.getElementById('kdv-res-matrah').textContent = formatTL(matrah);
+            document.getElementById('kdv-res-kdv').textContent = formatTL(kdv);
+            document.getElementById('kdv-res-total').textContent = formatTL(total);
+        }
+
+        function calculateUcret() {
+            const brut = parseFloat(document.getElementById('brut-maas').value) || 0;
+            const gvRate = parseFloat(document.getElementById('gv-dilim').value) || 15;
+            const sgkIsci = brut * 0.14;
+            const issizlikIsci = brut * 0.01;
+            const gvMatrah = brut - (sgkIsci + issizlikIsci);
+            const gv = gvMatrah * (gvRate / 100);
+            const dv = brut * 0.00759;
+            const toplamKesinti = sgkIsci + issizlikIsci + gv + dv;
+            const net = brut - toplamKesinti;
+
+            document.getElementById('ucret-net-sonuc').textContent = formatTL(net);
+            document.getElementById('ucret-tablo').innerHTML = `
+                <tr class="bg-slate-50/70 font-semibold"><td class="px-4 py-3">Aylık Brüt Ücret</td><td class="px-4 py-3 text-slate-500">Giriş Tutarı</td><td class="px-4 py-3 text-right">${formatTL(brut)}</td></tr>
+                <tr><td class="px-4 py-3 text-slate-600">SGK İşçi Payı</td><td class="px-4 py-3 text-slate-500">%14</td><td class="px-4 py-3 text-right text-rose-600">-${formatTL(sgkIsci)}</td></tr>
+                <tr><td class="px-4 py-3 text-slate-600">İşsizlik Sigortası İşçi Payı</td><td class="px-4 py-3 text-slate-500">%1</td><td class="px-4 py-3 text-right text-rose-600">-${formatTL(issizlikIsci)}</td></tr>
+                <tr class="bg-blue-50/50 font-medium"><td class="px-4 py-3 text-blue-900">Gelir Vergisi Matrahı</td><td class="px-4 py-3 text-blue-600 text-xs">Brüt - (SGK + İşsizlik)</td><td class="px-4 py-3 text-right text-blue-900">${formatTL(gvMatrah)}</td></tr>
+                <tr><td class="px-4 py-3 text-slate-600">Gelir Vergisi</td><td class="px-4 py-3 text-slate-500">%${gvRate} (Matrah üzerinden)</td><td class="px-4 py-3 text-right text-rose-600">-${formatTL(gv)}</td></tr>
+                <tr><td class="px-4 py-3 text-slate-600">Damga Vergisi</td><td class="px-4 py-3 text-slate-500">%0,759 (Binde 7,59)</td><td class="px-4 py-3 text-right text-rose-600">-${formatTL(dv)}</td></tr>
+                <tr class="bg-rose-50/60 font-semibold"><td class="px-4 py-3 text-rose-800">Toplam Yasal Kesinti</td><td class="px-4 py-3"></td><td class="px-4 py-3 text-right text-rose-700">-${formatTL(toplamKesinti)}</td></tr>
+                <tr class="bg-emerald-50 font-bold"><td class="px-4 py-3 text-emerald-900">Net Ücret (Ele Geçen)</td><td class="px-4 py-3 text-emerald-700 text-xs">Brüt - Kesintiler</td><td class="px-4 py-3 text-right text-emerald-700">${formatTL(net)}</td></tr>
+            `;
+        }
+
+        function calculateAmortisman() {
+            const cost = parseFloat(document.getElementById('amo-cost').value) || 0;
+            const life = Math.max(1, parseInt(document.getElementById('amo-life').value) || 1);
+            const method = document.getElementById('amo-method').value;
+            const tbody = document.getElementById('amo-tablo');
+            let html = '';
+            let netBook = cost;
+            let accumulated = 0;
+
+            const rate = method === 'normal' ? (1 / life) : Math.min((2 / life), 0.50);
+
+            for (let year = 1; year <= life; year++) {
+                let startVal = netBook;
+                let yearlyAmo = 0;
+                if (method === 'normal') {
+                    yearlyAmo = cost * rate;
+                } else {
+                    yearlyAmo = (year === life) ? startVal : (startVal * rate);
+                }
+                accumulated += yearlyAmo;
+                netBook = Math.max(0, startVal - yearlyAmo);
+
+                html += `
+                    <tr class="hover:bg-slate-50">
+                        <td class="px-4 py-3 font-bold text-slate-800">${year}. Yıl</td>
+                        <td class="px-4 py-3 text-right text-slate-600">%${(rate * 100).toFixed(2)}</td>
+                        <td class="px-4 py-3 text-right">${formatTL(startVal)}</td>
+                        <td class="px-4 py-3 text-right font-semibold text-emerald-700">${formatTL(yearlyAmo)}</td>
+                        <td class="px-4 py-3 text-right text-rose-600">${formatTL(accumulated)}</td>
+                        <td class="px-4 py-3 text-right font-bold text-slate-900">${formatTL(netBook)}</td>
+                    </tr>
+                `;
+            }
+            tbody.innerHTML = html;
+        }
+
+        // --- MODÜL 3: YEVMİYE VE T CETVELİ SİMÜLATÖRÜ ---
+        let journalEntries = [];
+        let draftRowCount = 0;
+
+        function getInitialJournal() {
+            return [
+                {
+                    id: 1, date: '2026-12-20', desc: 'İşletmenin nakit sermaye ile kuruluşu',
+                    lines: [
+                        { code: '100', name: 'KASA', side: 'B', amount: 50000 },
+                        { code: '500', name: 'SERMAYE', side: 'A', amount: 50000 }
+                    ]
+                },
+                {
+                    id: 2, date: '2026-12-22', desc: 'Peşin ticari mal alışı (%20 KDV dahil)',
+                    lines: [
+                        { code: '153', name: 'TİCARİ MALLAR', side: 'B', amount: 10000 },
+                        { code: '191', name: 'İNDİRİLECEK KDV', side: 'B', amount: 2000 },
+                        { code: '100', name: 'KASA', side: 'A', amount: 12000 }
+                    ]
+                }
+            ];
+        }
+
+        function initJournal() {
+            document.getElementById('j-date').valueAsDate = new Date();
+            journalEntries = getInitialJournal();
+            resetDraftRows();
+            renderJournalAndTAccounts();
+        }
+
+        function resetDraftRows() {
+            const container = document.getElementById('journal-draft-rows');
+            container.innerHTML = '';
+            draftRowCount = 0;
+            addDraftRow('B');
+            addDraftRow('A');
+        }
+
+        function addDraftRow(defaultSide = 'B') {
+            draftRowCount++;
+            const id = draftRowCount;
+            const options = ACCOUNTS.map(a => `<option value="${a.code}">${a.code} - ${a.name}</option>`).join('');
+            const row = document.createElement('div');
+            row.id = `draft-row-${id}`;
+            row.className = 'draft-row grid grid-cols-12 gap-2 items-center p-1';
+            row.innerHTML = `
+                <div class="col-span-6 sm:col-span-5">
+                    <select class="row-code w-full px-2.5 py-2 bg-slate-50 border border-slate-200 rounded-lg text-xs font-medium outline-none focus:ring-2 focus:ring-emerald-500">
+                        ${options}
+                    </select>
+                </div>
+                <div class="col-span-3 sm:col-span-3">
+                    <select onchange="updateDraftTotals()" class="row-side w-full px-2.5 py-2 bg-slate-50 border border-slate-200 rounded-lg text-xs font-semibold outline-none focus:ring-2 focus:ring-emerald-500">
+                        <option value="B" ${defaultSide === 'B' ? 'selected' : ''}>Borç (B)</option>
+                        <option value="A" ${defaultSide === 'A' ? 'selected' : ''}>Alacak (A)</option>
+                    </select>
+                </div>
+                <div class="col-span-2 sm:col-span-3">
+                    <input type="number" min="0" step="0.01" placeholder="0.00" oninput="updateDraftTotals()"
+                        class="row-amount w-full px-2.5 py-2 bg-slate-50 border border-slate-200 rounded-lg text-xs text-right font-semibold outline-none focus:ring-2 focus:ring-emerald-500">
+                </div>
+                <div class="col-span-1 text-center">
+                    <button onclick="removeDraftRow(${id})" class="p-1.5 text-slate-400 hover:text-rose-600 rounded-lg transition">
+                        <i data-lucide="trash-2" class="w-4 h-4"></i>
+                    </button>
+                </div>
+            `;
+            document.getElementById('journal-draft-rows').appendChild(row);
+            lucide.createIcons();
+            updateDraftTotals();
+        }
+
+        function removeDraftRow(id) {
+            const rows = document.querySelectorAll('.draft-row');
+            if (rows.length <= 2) {
+                showToast('Bir yevmiye maddesinde en az 2 satır olmalıdır.', 'warning');
+                return;
+            }
+            document.getElementById(`draft-row-${id}`)?.remove();
+            updateDraftTotals();
+        }
+
+        function updateDraftTotals() {
+            let b = 0, a = 0;
+            document.querySelectorAll('.draft-row').forEach(r => {
+                const side = r.querySelector('.row-side').value;
+                const amt = parseFloat(r.querySelector('.row-amount').value) || 0;
+                if (side === 'B') b += amt; else a += amt;
+            });
+            document.getElementById('draft-total-borc').textContent = formatTL(b);
+            document.getElementById('draft-total-alacak').textContent = formatTL(a);
+        }
+
+        function saveJournalEntry() {
+            const desc = document.getElementById('j-desc').value.trim() || 'Ticari işlem kaydı';
+            const date = document.getElementById('j-date').value || '2026-12-25';
+            const lines = [];
+            let totalB = 0, totalA = 0;
+
+            document.querySelectorAll('.draft-row').forEach(r => {
+                const code = r.querySelector('.row-code').value;
+                const acc = ACCOUNTS.find(x => x.code === code);
+                const side = r.querySelector('.row-side').value;
+                const amount = parseFloat(r.querySelector('.row-amount').value) || 0;
+                if (amount > 0) {
+                    lines.push({ code, name: acc ? acc.name : code, side, amount });
+                    if (side === 'B') totalB += amount; else totalA += amount;
+                }
+            });
+
+            if (lines.length < 2) {
+                showToast('Lütfen en az iki geçerli (sıfırdan büyük) satır girin.', 'error');
+                return;
+            }
+            if (Math.abs(totalB - totalA) > 0.01) {
+                showToast(`Eşitlik sağlanmadı! Borç (${formatTL(totalB)}) ≠ Alacak (${formatTL(totalA)})`, 'error');
+                return;
+            }
+
+            journalEntries.push({
+                id: journalEntries.length + 1,
+                date, desc, lines
+            });
+
+            document.getElementById('j-desc').value = '';
+            resetDraftRows();
+            renderJournalAndTAccounts();
+            showToast('Yevmiye maddesi başarıyla kaydedildi ve T cetvellerine aktarıldı!');
+        }
+
+        function resetJournal() {
+            journalEntries = getInitialJournal();
+            renderJournalAndTAccounts();
+            showToast('Yevmiye defteri başlangıç örneklerine sıfırlandı.', 'warning');
+        }
+
+        function renderJournalAndTAccounts() {
+            // 1. Yevmiye Defteri
+            const jList = document.getElementById('journal-list');
+            jList.innerHTML = journalEntries.map((entry, idx) => `
+                <div class="border border-slate-300 rounded-xl overflow-hidden text-xs sm:text-sm">
+                    <div class="bg-slate-100 px-4 py-2 flex justify-between items-center font-bold text-slate-700 border-b border-slate-300">
+                        <span>Madde No: #${idx + 1}</span>
+                        <span>${entry.date}</span>
+                    </div>
+                    <div class="p-3 space-y-1.5 bg-white">
+                        ${entry.lines.map(l => `
+                            <div class="grid grid-cols-12 gap-2 items-center ${l.side === 'A' ? 'pl-6 sm:pl-10' : ''}">
+                                <div class="col-span-6 sm:col-span-7 font-semibold text-slate-800">${l.code} ${l.name}</div>
+                                <div class="col-span-3 sm:col-span-2 text-right font-mono text-emerald-700">${l.side === 'B' ? formatTL(l.amount) : ''}</div>
+                                <div class="col-span-3 sm:col-span-3 text-right font-mono text-rose-700">${l.side === 'A' ? formatTL(l.amount) : ''}</div>
+                            </div>
+                        `).join('')}
+                        <div class="pt-2 mt-2 border-t border-dashed border-slate-200 text-xs italic text-slate-500">
+                            Açıklama: ${entry.desc}
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+
+            // 2. T Cetvelleri Hesaplama
+            const tMap = {};
+            journalEntries.forEach(entry => {
+                entry.lines.forEach(l => {
+                    if (!tMap[l.code]) tMap[l.code] = { code: l.code, name: l.name, b: [], a: [] };
+                    if (l.side === 'B') tMap[l.code].b.push(l.amount);
+                    else tMap[l.code].a.push(l.amount);
+                });
+            });
+
+            const tGrid = document.getElementById('t-accounts-grid');
+            const mizanBody = document.getElementById('mizan-body');
+            let sumB = 0, sumA = 0, sumBalB = 0, sumBalA = 0;
+            let mizanRowsHtml = '';
+
+            const sortedCodes = Object.keys(tMap).sort();
+            tGrid.innerHTML = sortedCodes.map(code => {
+                const t = tMap[code];
+                const totB = t.b.reduce((s, x) => s + x, 0);
+                const totA = t.a.reduce((s, x) => s + x, 0);
+                const balB = totB > totA ? totB - totA : 0;
+                const balA = totA > totB ? totA - totB : 0;
+
+                sumB += totB; sumA += totA; sumBalB += balB; sumBalA += balA;
+                mizanRowsHtml += `
+                    <tr class="hover:bg-slate-800/60">
+                        <td class="px-4 py-2.5 font-medium">${t.code} ${t.name}</td>
+                        <td class="px-4 py-2.5 text-right font-mono">${formatTL(totB)}</td>
+                        <td class="px-4 py-2.5 text-right font-mono">${formatTL(totA)}</td>
+                        <td class="px-4 py-2.5 text-right font-mono text-emerald-400">${balB ? formatTL(balB) : '-'}</td>
+                        <td class="px-4 py-2.5 text-right font-mono text-rose-400">${balA ? formatTL(balA) : '-'}</td>
+                    </tr>
+                `;
+
+                return `
+                    <div class="bg-slate-50 rounded-xl border border-slate-200 p-4">
+                        <div class="flex justify-between text-[10px] font-bold text-slate-400 mb-0.5 px-1">
+                            <span>B</span>
+                            <span>A</span>
+                        </div>
+                        <div class="text-center font-bold text-slate-900 text-xs pb-1.5">${t.code} ${t.name}</div>
+                        <div class="t-account-body grid grid-cols-2 min-h-[90px] text-xs font-mono">
+                            <div class="t-account-left p-2 space-y-1 text-right text-emerald-700">
+                                ${t.b.map(v => `<div>${formatTL(v)}</div>`).join('') || '<div class="text-slate-300">-</div>'}
+                            </div>
+                            <div class="p-2 space-y-1 text-right text-rose-700">
+                                ${t.a.map(v => `<div>${formatTL(v)}</div>`).join('') || '<div class="text-slate-300">-</div>'}
+                            </div>
+                        </div>
+                        <div class="border-t border-slate-300 mt-1 pt-2 flex justify-between text-[11px] font-bold">
+                            <span class="text-emerald-800">Top: ${formatTL(totB)}</span>
+                            <span class="text-rose-800">Top: ${formatTL(totA)}</span>
+                        </div>
+                        <div class="mt-2 text-center text-[11px] font-semibold px-2 py-1 rounded bg-white border border-slate-200">
+                            ${balB > 0 ? `<span class="text-emerald-700">Borç Kalanı: ${formatTL(balB)}</span>`
+                            : balA > 0 ? `<span class="text-rose-700">Alacak Kalanı: ${formatTL(balA)}</span>`
+                            : `<span class="text-slate-500">Hesap Kapalı (0,00 ₺)</span>`}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            mizanBody.innerHTML = mizanRowsHtml;
+            document.getElementById('mizan-foot').innerHTML = `
+                <tr>
+                    <td class="px-4 py-3">GENEL TOPLAM</td>
+                    <td class="px-4 py-3 text-right font-mono">${formatTL(sumB)}</td>
+                    <td class="px-4 py-3 text-right font-mono">${formatTL(sumA)}</td>
+                    <td class="px-4 py-3 text-right font-mono">${formatTL(sumBalB)}</td>
+                    <td class="px-4 py-3 text-right font-mono">${formatTL(sumBalA)}</td>
+                </tr>
+            `;
+        }
+
+        // --- MODÜL 4: BELGE VE FATURA ÖRNEKLERİ ---
+        const DOC_INFO = {
+            fatura_vkn: { title: 'Vergi Kimlik No (VKN) / TCKN', desc: 'Faturayı düzenleyen satıcının ve mal/hizmet alan müşterinin vergi dairesi ile 10 haneli VKN veya 11 haneli TC Kimlik Numarasıdır.', law: 'VUK Md. 230 uyarınca faturada düzenleyenin ve müşterinin adı/unvanı, adresi, bağlı olduğu vergi dairesi ve hesap numarasının yer alması zorunludur.' },
+            fatura_no: { title: 'Fatura Tarihi ve Sıra/Belge No', desc: 'Faturanın düzenlendiği tarih ile benzersiz seri-sıra numarasıdır (Örn: E-Fatura için ABC2026000000123).', law: 'Malın teslimi veya hizmetin yapıldığı tarihten itibaren azami 7 gün içinde fatura düzenlenmelidir.' },
+            fatura_kdv: { title: 'KDV Oranı ve Tutarı', desc: 'Satılan mal veya hizmetin tabi olduğu KDV oranı (%1, %10, %20) ve hesaplanan vergi tutarıdır.', law: 'KDV Kanunu uyarınca vergi faturada ayrıca gösterilmelidir.' },
+            irsaliye_sevk: { title: 'Fiili Sevk Tarihi ve Saati', desc: 'Malın depodan veya işyerinden fiilen yola çıkarıldığı tarih ve saattir.', law: 'Sevk irsaliyesinde düzenleme tarihi ile fiili sevk tarihi ayrı ayrı yazılmak zorundadır; yoksa belge hiç düzenlenmemiş sayılır.' },
+            gider_stopaj: { title: 'Gelir Vergisi Kesintisi (Stopaj)', desc: 'Vergiden muaf esnaftan veya nihai tüketiciden alınan mal/hizmetlerde kanuni oranda kesilen gelir vergisidir.', law: 'Gider pusulası iki nüsha düzenlenir; aslı işi yapana veya malı satana verilir.' },
+            smm_stopaj: { title: 'Stopaj (GV Kesintisi) ve KDV', desc: 'Avukat, doktor, mali müşavir gibi serbest meslek erbabının düzenlediği makbuzda hem %20 KDV hem de (vergi mükellefine kesildiyse) %20 stopaj yer alır.', law: 'Tahsilat esasına göre düzenlenir; para tahsil edildiği anda kesilir.' },
+            cek_keside: { title: 'Keşide Yeri ve Tarihi', desc: 'Çekin düzenlendiği şehir (il) ve tarih bilgisidir. İbraz sürelerinin hesaplanmasında esas alınır.', law: 'TTK uyarınca çekte "Çek" kelimesi, kayıtsız şartsız ödeme havalesi, muhatap banka, ödeme yeri, keşide tarihi ve imza zorunludur.' },
+            bono_vade: { title: 'Vade (Ödeme Tarihi)', desc: 'Borçlunun senet bedelini alacaklıya ödemeyi taahhüt ettiği kesin tarihtir.', law: 'Vade yazılmamışsa bono görüldüğünde ödenir sayılır. Tutar hem yazı hem rakamla yazılmalıdır.' }
+        };
+
+        function showDocInfo(key, el) {
+            document.querySelectorAll('.hotspot').forEach(h => h.classList.remove('active'));
+            if (el) el.classList.add('active');
+            const info = DOC_INFO[key];
+            if (!info) return;
+            document.getElementById('doc-info-title').textContent = info.title;
+            document.getElementById('doc-info-desc').textContent = info.desc;
+            document.getElementById('doc-info-law').textContent = info.law;
+        }
+
+        function selectDocument(docType) {
+            document.querySelectorAll('.doc-tab-btn').forEach(b => {
+                b.className = 'doc-tab-btn px-4 py-2 rounded-xl text-sm font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition';
+            });
+            document.getElementById('doc-btn-' + docType).className = 'doc-tab-btn px-4 py-2 rounded-xl text-sm font-semibold bg-slate-900 text-white transition';
+            const area = document.getElementById('document-preview');
+
+            if (docType === 'fatura') {
+                area.innerHTML = `
+                    <div class="border-2 border-slate-800 rounded-xl p-5 bg-white text-xs space-y-4 shadow-inner">
+                        <div class="flex justify-between items-start border-b-2 border-slate-800 pb-3">
+                            <div onclick="showDocInfo('fatura_vkn', this)" class="hotspot border border-dashed border-emerald-500 p-2 rounded-lg bg-emerald-50/40 w-1/2">
+                                <p class="font-bold text-sm">Örnek Ticaret A.Ş.</p>
+                                <p class="text-slate-600">Çankaya / ANKARA</p>
+                                <p class="font-mono mt-1">V.D.: Çankaya | <strong>VKN: 1234567890</strong></p>
+                            </div>
+                            <div onclick="showDocInfo('fatura_no', this)" class="hotspot border border-dashed border-emerald-500 p-2 rounded-lg bg-emerald-50/40 text-right">
+                                <p class="font-extrabold text-lg tracking-wider text-slate-900">E-FATURA</p>
+                                <p>Tarih: <strong>25.12.2026</strong></p>
+                                <p class="font-mono">Fatura No: <strong>ORN202600000045</strong></p>
+                            </div>
+                        </div>
+                        <div class="border border-slate-300 rounded p-2">
+                            <span class="font-bold">SAYIN:</span> Yıldız Kırtasiye Ltd. Şti. — VKN: 9876543210 (Yenimahalle / ANKARA)
+                        </div>
+                        <table class="w-full border-collapse border border-slate-400">
+                            <thead class="bg-slate-100">
+                                <tr><th class="border border-slate-300 p-1.5 text-left">Mal/Hizmet</th><th class="border border-slate-300 p-1.5 text-right">Miktar</th><th class="border border-slate-300 p-1.5 text-right">Birim Fiyat</th><th class="border border-slate-300 p-1.5 text-right">Tutar</th></tr>
+                            </thead>
+                            <tbody>
+                                <tr><td class="border border-slate-300 p-1.5">A4 Fotokopi Kağıdı (Koli)</td><td class="border border-slate-300 p-1.5 text-right">10</td><td class="border border-slate-300 p-1.5 text-right">500,00 ₺</td><td class="border border-slate-300 p-1.5 text-right">5.000,00 ₺</td></tr>
+                            </tbody>
+                        </table>
+                        <div class="flex justify-end">
+                            <div onclick="showDocInfo('fatura_kdv', this)" class="hotspot border border-dashed border-emerald-500 p-2.5 rounded-lg bg-emerald-50/40 w-60 space-y-1 text-right">
+                                <div>Ara Toplam (Matrah): <strong>5.000,00 ₺</strong></div>
+                                <div>Hesaplanan KDV (%20): <strong>1.000,00 ₺</strong></div>
+                                <div class="border-t border-slate-400 pt-1 text-sm font-extrabold">GENEL TOPLAM: 6.000,00 ₺</div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                showDocInfo('fatura_no');
+            } else if (docType === 'irsaliye') {
+                area.innerHTML = `
+                    <div class="border-2 border-blue-900 rounded-xl p-5 bg-white text-xs space-y-4">
+                        <div class="flex justify-between border-b-2 border-blue-900 pb-3">
+                            <div><p class="font-bold text-sm text-blue-900">SEVK İRSALİYESİ</p><p>Anadolu Dağıtım A.Ş. - Ankara</p></div>
+                            <div onclick="showDocInfo('irsaliye_sevk', this)" class="hotspot border border-dashed border-emerald-500 p-2 rounded-lg bg-emerald-50/40 text-right">
+                                <p>Düzenleme Tarihi: <strong>25.12.2026</strong></p>
+                                <p>Fiili Sevk Tarihi: <strong>25.12.2026</strong> | Saat: <strong>14:30</strong></p>
+                            </div>
+                        </div>
+                        <div class="p-2 bg-slate-50 border border-slate-200 rounded"><strong>Alıcı:</strong> Başkent Market Ltd. Şti. — Teslim Adresi: Keçiören / ANKARA</div>
+                        <table class="w-full border border-slate-300">
+                            <thead class="bg-blue-50"><tr><th class="border p-1.5 text-left">Malın Cinsi</th><th class="border p-1.5 text-right">Miktar</th></tr></thead>
+                            <tbody><tr><td class="border p-1.5">Ticari Mal - Paketli Ürün</td><td class="border p-1.5 text-right">50 Koli</td></tr></tbody>
+                        </table>
+                        <p class="text-[11px] text-slate-500 italic">Not: Sevk irsaliyesinde fiyat ve tutar bilgisi yazılması zorunlu değildir; malın miktarını ve sevkiyatını belgeler.</p>
+                    </div>
+                `;
+                showDocInfo('irsaliye_sevk');
+            } else if (docType === 'gider') {
+                area.innerHTML = `
+                    <div class="border-2 border-slate-700 rounded-xl p-5 bg-white text-xs space-y-4">
+                        <div class="text-center border-b-2 border-slate-700 pb-2">
+                            <h4 class="font-extrabold text-base">GİDER PUSULASI</h4>
+                            <p class="text-slate-500">Vergi mükellefi olmayan kişilerden alınan mal/hizmetler için</p>
+                        </div>
+                        <div class="flex justify-between">
+                            <div><strong>Alıcı İşletme:</strong> Örnek Ticaret A.Ş.</div>
+                            <div><strong>Tarih:</strong> 25.12.2026</div>
+                        </div>
+                        <div onclick="showDocInfo('gider_stopaj', this)" class="hotspot border border-dashed border-emerald-500 p-3 rounded-lg bg-emerald-50/40 space-y-1">
+                            <div class="flex justify-between"><span>Hizmet Bedeli (Hamallık/Temizlik vb.):</span><strong>2.000,00 ₺</strong></div>
+                            <div class="flex justify-between text-rose-700"><span>Gelir Vergisi Stopajı (%10):</span><strong>-200,00 ₺</strong></div>
+                            <div class="flex justify-between border-t border-slate-300 pt-1 font-bold text-sm"><span>Net Ödenen Tutar:</span><span>1.800,00 ₺</span></div>
+                        </div>
+                    </div>
+                `;
+                showDocInfo('gider_stopaj');
+            } else if (docType === 'smm') {
+                area.innerHTML = `
+                    <div class="border-2 border-slate-800 rounded-xl p-5 bg-white text-xs space-y-4">
+                        <div class="flex justify-between border-b-2 border-slate-800 pb-2">
+                            <div><h4 class="font-extrabold text-sm">SERBEST MESLEK MAKBUZU</h4><p>SMMM Ahmet Yılmaz — Ankara</p></div>
+                            <div class="text-right">Tarih: 25.12.2026<br>No: SMM202600012</div>
+                        </div>
+                        <div onclick="showDocInfo('smm_stopaj', this)" class="hotspot border border-dashed border-emerald-500 p-3 rounded-lg bg-emerald-50/40 space-y-1">
+                            <div class="flex justify-between"><span>Brüt Ücret (Muhasebe Danışmanlık):</span><strong>10.000,00 ₺</strong></div>
+                            <div class="flex justify-between text-rose-700"><span>GV Stopajı (-%20):</span><strong>-2.000,00 ₺</strong></div>
+                            <div class="flex justify-between"><span>Net Ücret:</span><strong>8.000,00 ₺</strong></div>
+                            <div class="flex justify-between text-emerald-700"><span>KDV (+%20 Brüt üzerinden):</span><strong>+2.000,00 ₺</strong></div>
+                            <div class="flex justify-between border-t border-slate-300 pt-1 font-bold text-sm"><span>Tahsil Edilen Toplam:</span><span>10.000,00 ₺</span></div>
+                        </div>
+                    </div>
+                `;
+                showDocInfo('smm_stopaj');
+            } else if (docType === 'cek') {
+                area.innerHTML = `
+                    <div class="border-2 border-amber-700 rounded-xl p-5 bg-amber-50/40 text-xs space-y-4">
+                        <div class="flex justify-between items-center border-b border-amber-700/40 pb-2">
+                            <span class="font-extrabold text-lg text-amber-900">ÇEK</span>
+                            <div onclick="showDocInfo('cek_keside', this)" class="hotspot border border-dashed border-emerald-600 p-1.5 rounded bg-white">
+                                Keşide Yeri / Tarihi: <strong>ANKARA / 25.12.2026</strong>
+                            </div>
+                        </div>
+                        <p>Bu çek karşılığında <strong>Yıldız Kırtasiye Ltd. Şti.</strong> emrine <strong># 15.000,00 ₺ #</strong> (Yalnız Onbeşbin Türk Lirası) ödeyiniz.</p>
+                        <div class="flex justify-between pt-4 text-[11px]">
+                            <span><strong>Muhatap Banka:</strong> Örnek Bank A.Ş.</span>
+                            <span><strong>Keşideci İmza:</strong> [İmza]</span>
+                        </div>
+                    </div>
+                `;
+                showDocInfo('cek_keside');
+            } else if (docType === 'bono') {
+                area.innerHTML = `
+                    <div class="border-2 border-slate-800 rounded-xl p-5 bg-slate-50 text-xs space-y-4">
+                        <div class="flex justify-between items-center border-b border-slate-400 pb-2">
+                            <span class="font-extrabold text-lg">BONO (EMRE MUHARRER SENET)</span>
+                            <div onclick="showDocInfo('bono_vade', this)" class="hotspot border border-dashed border-emerald-600 p-1.5 rounded bg-emerald-50/60">
+                                Vade: <strong>25.03.2027</strong> | Tutar: <strong># 25.000,00 ₺ #</strong>
+                            </div>
+                        </div>
+                        <p class="leading-relaxed">İşbu emre muharrer senedim mukabilinde <strong>25.03.2027</strong> tarihinde Sayın <strong>Örnek Ticaret A.Ş.</strong> veya emrühavalesine yukarıda yazılı yalnız <strong>Yirmibeşbin Türk Lirası</strong> ödeyeceğim. Bedeli malen ahzolunmuştur.</p>
+                        <div class="flex justify-between pt-3 text-[11px]">
+                            <span><strong>Ödeyecek (Borçlu):</strong> Ali Kaya - Ankara</span>
+                            <span><strong>İmza:</strong> [İmza]</span>
+                        </div>
+                    </div>
+                `;
+                showDocInfo('bono_vade');
+            }
+        }
+
+        // --- MODÜL 5: OYUN, BİLGİ KARTLARI VE TEST ---
+        function switchGameTab(tab) {
+            document.querySelectorAll('.game-panel').forEach(p => p.classList.add('hidden'));
+            document.getElementById('game-' + tab).classList.remove('hidden');
+            document.querySelectorAll('.game-tab-btn').forEach(b => {
+                b.className = 'game-tab-btn flex-1 min-w-[140px] py-2.5 px-4 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100 transition flex items-center justify-center gap-2';
+            });
+            document.getElementById('game-btn-' + tab).className = 'game-tab-btn flex-1 min-w-[140px] py-2.5 px-4 rounded-xl text-sm font-semibold bg-slate-900 text-white transition flex items-center justify-center gap-2';
+        }
+
+        // 5A: Sürükle-Bırak / Tıkla-Eşleştir
+        const DRAG_ITEMS = [
+            { code: '100', name: 'Kasa', target: 'bilanco' },
+            { code: '600', name: 'Yurt İçi Satışlar', target: 'gelir' },
+            { code: '320', name: 'Satıcılar', target: 'bilanco' },
+            { code: '621', name: 'STMM', target: 'gelir' },
+            { code: '254', name: 'Taşıtlar', target: 'bilanco' },
+            { code: '642', name: 'Faiz Gelirleri', target: 'gelir' },
+            { code: '500', name: 'Sermaye', target: 'bilanco' },
+            { code: '632', name: 'Genel Yön. Gid.', target: 'gelir' },
+            { code: '153', name: 'Ticari Mallar', target: 'bilanco' },
+            { code: '653', name: 'Komisyon Gid.', target: 'gelir' }
+        ];
+        let dragScore = 0;
+        let selectedChipCode = null;
+
+        function initDragGame() {
+            dragScore = 0;
+            selectedChipCode = null;
+            document.getElementById('drag-score').textContent = '0';
+            document.getElementById('placed-bilanco').innerHTML = '';
+            document.getElementById('placed-gelir').innerHTML = '';
+            const pool = document.getElementById('drag-pool');
+            const shuffled = [...DRAG_ITEMS].sort(() => Math.random() - 0.5);
+            pool.innerHTML = shuffled.map(item => `
+                <div id="chip-${item.code}" draggable="true" ondragstart="handleDragStart(event, '${item.code}')" onclick="selectChip('${item.code}')"
+                    class="drag-chip px-3.5 py-2 rounded-xl bg-white border-2 border-slate-200 shadow-sm text-xs font-bold text-slate-800 cursor-grab hover:border-emerald-500 transition select-none">
+                    ${item.code} ${item.name}
+                </div>
+            `).join('');
+        }
+
+        function handleDragStart(e, code) {
+            e.dataTransfer.setData('text/plain', code);
+        }
+        function allowDrop(e) {
+            e.preventDefault();
+            e.currentTarget.classList.add('drag-over');
+        }
+        function leaveDrop(e) {
+            e.currentTarget.classList.remove('drag-over');
+        }
+        function handleDrop(e, zone) {
+            e.preventDefault();
+            e.currentTarget.classList.remove('drag-over');
+            const code = e.dataTransfer.getData('text/plain');
+            placeChip(code, zone);
+        }
+        function selectChip(code) {
+            selectedChipCode = code;
+            document.querySelectorAll('.drag-chip').forEach(c => c.classList.remove('border-emerald-600', 'bg-emerald-50'));
+            document.getElementById('chip-' + code)?.classList.add('border-emerald-600', 'bg-emerald-50');
+        }
+        function handleZoneClick(zone) {
+            if (selectedChipCode) {
+                placeChip(selectedChipCode, zone);
+                selectedChipCode = null;
+            }
+        }
+        function placeChip(code, zone) {
+            const item = DRAG_ITEMS.find(i => i.code === code);
+            const chip = document.getElementById('chip-' + code);
+            if (!item || !chip) return;
+            if (item.target === zone) {
+                dragScore += 10;
+                document.getElementById('drag-score').textContent = dragScore;
+                chip.remove();
+                const badge = document.createElement('span');
+                badge.className = 'px-3 py-1.5 rounded-lg bg-white border border-emerald-300 text-emerald-800 text-xs font-bold shadow-sm';
+                badge.textContent = `✓ ${item.code} ${item.name}`;
+                document.getElementById('placed-' + zone).appendChild(badge);
+                if (dragScore === 100) showToast('Tebrikler! Tüm hesapları doğru eşleştirdin (100/100)!');
+            } else {
+                showToast(`Yanlış kutu! ${item.code} ${item.name} hesabı diğer tabloda yer alır.`, 'error');
+            }
+        }
+
+        // 5B: Bilgi Kartları
+        let fcIndex = 0;
+        const FC_LIST = ACCOUNTS.slice(0, 12);
+        function renderFlashcard() {
+            const a = FC_LIST[fcIndex];
+            document.getElementById('flashcard-inner').classList.remove('rotate-y-180');
+            document.getElementById('fc-code').textContent = a.code;
+            document.getElementById('fc-name').textContent = a.name;
+            document.getElementById('fc-type').textContent = a.type;
+            document.getElementById('fc-rule').innerHTML = `<strong>Borçlu:</strong> ${a.borc}<br><br><strong>Alacaklı:</strong> ${a.alacak}`;
+            document.getElementById('fc-counter').textContent = `${fcIndex + 1} / ${FC_LIST.length}`;
+        }
+        function flipCard() { document.getElementById('flashcard-inner').classList.toggle('rotate-y-180'); }
+        function nextCard() { fcIndex = (fcIndex + 1) % FC_LIST.length; renderFlashcard(); }
+        function prevCard() { fcIndex = (fcIndex - 1 + FC_LIST.length) % FC_LIST.length; renderFlashcard(); }
+
+        // 5C: 10 Soruluk Hızlı Test
+        const QUIZ_QUESTIONS = [
+            { q: '1. Kasaya nakit para girişi olduğunda 100 Kasa Hesabı nasıl çalışır?', opts: ['Borçlandırılır', 'Alacaklandırılır', 'Kapatılır', 'Hiçbiri'], ans: 0, exp: 'Aktif karakterli 100 Kasa hesabında artışlar borç tarafına yazılır.' },
+            { q: '2. Veresiye (kredili) mal alımından doğan senetsiz borçlar hangi hesapta izlenir?', opts: ['120 Alıcılar', '320 Satıcılar', '321 Borç Senetleri', '101 Alınan Çekler'], ans: 1, exp: 'Satıcılara olan senetsiz ticari borçlar 320 Satıcılar hesabında izlenir.' },
+            { q: '3. Mal satışı sırasında hesaplanan KDV hangi hesaba kaydedilir?', opts: ['191 İndirilecek KDV', '360 Ödenecek Vergi', '391 Hesaplanan KDV', '153 Ticari Mallar'], ans: 2, exp: 'Satışlarda doğan KDV 391 Hesaplanan KDV hesabının alacağına yazılır.' },
+            { q: '4. Aşağıdakilerden hangisi bir Duran Varlık hesabıdır?', opts: ['102 Bankalar', '153 Ticari Mallar', '254 Taşıtlar', '300 Banka Kredileri'], ans: 2, exp: '2 ile başlayan hesaplar (254 Taşıtlar gibi) Duran Varlıklardır.' },
+            { q: '5. Aktif düzenleyici ve alacak kalanı veren hesap hangisidir?', opts: ['257 Birikmiş Amortismanlar (-)', '255 Demirbaşlar', '100 Kasa', '121 Alacak Senetleri'], ans: 0, exp: '257 Birikmiş Amortismanlar aktifte eksi (-) işaretli düzenleyici hesaptır.' },
+            { q: '6. Yevmiye defterinde temel denge kuralı nedir?', opts: ['Aktif = KDV', 'Borç Toplamı = Alacak Toplamı', 'Gelir = Gider', 'Kasa = Sermaye'], ans: 1, exp: 'Çift taraflı kayıt sisteminde her yevmiye maddesinde Borç = Alacak olmalıdır.' },
+            { q: '7. 1.000 ₺ KDV Hariç mal satışında %20 KDV dahil toplam tutar ne kadardır?', opts: ['1.020 ₺', '1.100 ₺', '1.200 ₺', '800 ₺'], ans: 2, exp: '1.000 * 0,20 = 200 ₺ KDV; toplam = 1.200 ₺.' },
+            { q: '8. Yurt içindeki müşterilere yapılan mal satışları hangi hesapta izlenir?', opts: ['600 Yurt İçi Satışlar', '621 STMM', '770 Genel Yönetim Gideri', '500 Sermaye'], ans: 0, exp: 'Satış gelirleri 600 Yurt İçi Satışlar hesabının alacağına kaydedilir.' },
+            { q: '9. Malın sevkiyatı sırasında taşınan malın miktarını göstermek için düzenlenen belge hangisidir?', opts: ['Gider Pusulası', 'Sevk İrsaliyesi', 'Makbuz', 'Poliçe'], ans: 1, exp: 'Sevk irsaliyesi malın nakliyesi sırasında fiili sevk tarihini ve miktarını gösterir.' },
+            { q: '10. İşletmenin dönem sonunda elde ettiği vergi sonrası net kar hangi hesapta yer alır?', opts: ['590 Dönem Net Karı', '300 Banka Kredileri', '108 Diğer Hazır Değerler', '191 İndirilecek KDV'], ans: 0, exp: '590 Dönem Net Karı bir özkaynak (5. sınıf) hesabıdır.' }
+        ];
+
+        function renderQuiz() {
+            const c = document.getElementById('quiz-container');
+            c.innerHTML = QUIZ_QUESTIONS.map((item, i) => `
+                <div class="p-4 rounded-xl border border-slate-200 bg-slate-50/50 space-y-3" id="q-box-${i}">
+                    <p class="font-bold text-slate-900 text-sm">${item.q}</p>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                        ${item.opts.map((opt, oi) => `
+                            <label class="flex items-center gap-2.5 p-2.5 rounded-lg border border-slate-200 bg-white cursor-pointer hover:border-emerald-400 text-xs font-medium transition">
+                                <input type="radio" name="q${i}" value="${oi}" class="text-emerald-600 focus:ring-emerald-500">
+                                <span>${opt}</span>
+                            </label>
+                        `).join('')}
+                    </div>
+                    <div id="q-exp-${i}" class="hidden text-xs p-2.5 rounded-lg mt-2"></div>
+                </div>
+            `).join('');
+            document.getElementById('quiz-result-box').textContent = 'Tüm soruları işaretleyip "Testi Bitir" butonuna bas.';
+        }
+
+        function finishQuiz() {
+            let correct = 0;
+            QUIZ_QUESTIONS.forEach((item, i) => {
+                const selected = document.querySelector(`input[name="q${i}"]:checked`);
+                const expEl = document.getElementById(`q-exp-${i}`);
+                expEl.classList.remove('hidden', 'bg-emerald-50', 'text-emerald-800', 'bg-rose-50', 'text-rose-800');
+                if (selected && parseInt(selected.value) === item.ans) {
+                    correct++;
+                    expEl.classList.add('bg-emerald-50', 'text-emerald-800');
+                    expEl.innerHTML = `<strong>✓ Doğru!</strong> ${item.exp}`;
+                } else {
+                    expEl.classList.add('bg-rose-50', 'text-rose-800');
+                    expEl.innerHTML = `<strong>✗ Yanlış.</strong> Doğru cevap: <em>${item.opts[item.ans]}</em>. ${item.exp}`;
+                }
+            });
+            document.getElementById('quiz-result-box').innerHTML = `<span class="text-lg text-emerald-700">Sonuç: ${correct} / 10 Doğru (${correct * 10} Puan)</span>`;
+            showToast(`Test tamamlandı! Puanın: ${correct * 10}`, correct >= 7 ? 'success' : 'warning');
+        }
+
+        // --- BAŞLATMA ---
+        window.addEventListener('DOMContentLoaded', () => {
+            lucide.createIcons();
+            filterAccounts();
+            calculateKDV();
+            calculateUcret();
+            calculateAmortisman();
+            initJournal();
+            selectDocument('fatura');
+            initDragGame();
+            renderFlashcard();
+            renderQuiz();
+        });
+    </script>
+</body>
+</html>
